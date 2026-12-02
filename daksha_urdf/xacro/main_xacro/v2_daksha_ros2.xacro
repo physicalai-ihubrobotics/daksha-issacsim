@@ -1,0 +1,41 @@
+<?xml version="1.0" ?>
+<robot name="daksha_final_urdf" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Full robot — base + torso, with the V2 arms (6-DOF + V2 gripper each) -->
+  <xacro:include filename="$(find daksha_urdf)/xacro/main_xacro/materials.xacro" />
+  <xacro:include filename="$(find daksha_urdf)/xacro/base_xacro/base_wheel.xacro" />
+  <xacro:include filename="$(find daksha_urdf)/xacro/body_xacro/body_urdf.xacro" />
+  <xacro:include filename="$(find daksha_urdf)/xacro/head_xacro/head_urdf.xacro" />
+  <!-- V2 arm and gripper macros (the parts of v2_arm_xacro/xacro/daksha_v2.xacro; that file
+       itself cannot be included: it has its own base_link and silver material) -->
+  <xacro:include filename="$(find daksha_urdf)/xacro/v2_arm_xacro/xacro/arm.xacro" />
+  <xacro:include filename="$(find daksha_urdf)/xacro/v2_arm_xacro/xacro/gripper.xacro" />
+  <!-- Chest camera only: the wrist cameras (camera_urdf.xacro, gripper_cam_d405.xacro) sat on the
+       current arm's *_link_8; add them back once their V2 mount is known -->
+  <xacro:include filename="$(find daksha_urdf)/xacro/sensor_xacro/v2_chest_camera.xacro" />
+  <xacro:include filename="$(find daksha_urdf)/xacro/sensor_xacro/d455_chest_camera.xacro" />
+
+  <!-- V2 arms on the body. The V2 arm frame is placed so each joint_1 (shoulder) has the current
+       arm's height and depth, centred between the current shoulders (V2 shoulders: y +-0.212). -->
+  <link name="v2_arm_mount"/>
+  <joint name="v2_arm_mount_joint" type="fixed">
+    <origin xyz="-0.012587 0.000249 1.055675" rpy="0 0 0"/>
+    <parent link="body"/>
+    <child link="v2_arm_mount"/>
+  </joint>
+  <xacro:arm_with_gripper side="right" parent="v2_arm_mount"/>
+  <xacro:arm_with_gripper side="left" parent="v2_arm_mount"/>
+
+  <xacro:include filename="$(find daksha_urdf)/xacro/base_xacro/base_ros2_controller.xacro" />
+
+  <!-- Arm motor control mode: mit (default, v2_arm_bringup.launch.py) or
+       posvel (all arm + gripper motors POS_VEL; v2_arm_bringup_posvel.launch.py). -->
+  <xacro:arg name="control_mode" default="mit"/>
+  <xacro:if value="${'$(arg control_mode)' == 'posvel'}">
+    <xacro:include filename="$(find daksha_urdf)/xacro/v2_arm_xacro/ros2_contoller/v2_tarso_ros2_controller_posvel.xacro" />
+  </xacro:if>
+  <xacro:unless value="${'$(arg control_mode)' == 'posvel'}">
+    <xacro:include filename="$(find daksha_urdf)/xacro/v2_arm_xacro/ros2_contoller/v2_tarso_ros2_controller.xacro" />
+  </xacro:unless>
+
+</robot>

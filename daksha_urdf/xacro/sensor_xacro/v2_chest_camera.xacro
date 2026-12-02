@@ -1,0 +1,24 @@
+<?xml version="1.0" ?>
+<!-- Chest D455 only (the d455_chest_cam mount link + its joint on body), copied unchanged from
+     camera_urdf.xacro for the V2 robot: camera_urdf.xacro also has the wrist cameras, which hang
+     off the current arm's *_link_8 and so cannot be used with the V2 arm. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- d455_chest_cam = bottom screw mount frame for the chest D455; visual comes from d455_chest_camera.xacro -->
+  <link name="d455_chest_cam">
+    <inertial>
+      <origin xyz="-0.024622356216316695 -0.003144238118118684 -0.009250406971482073" rpy="0 -0.8587 0"/>
+      <mass value="1.3163534835195791"/>
+      <inertia ixx="0.003049" iyy="0.000257" izz="0.003057" ixy="-0.0" iyz="0.0" ixz="3.1e-05"/>
+    </inertial>
+  </link>
+
+  <!-- ==================== D455 CHEST CAMERA JOINT ==================== -->
+
+  <joint name="d455_chest_cam_joint" type="fixed">
+    <origin xyz="0.11 0.003269 1.034992" rpy="0 0.8587 0"/>
+    <parent link="body"/>
+    <child link="d455_chest_cam"/>
+  </joint>
+
+</robot>

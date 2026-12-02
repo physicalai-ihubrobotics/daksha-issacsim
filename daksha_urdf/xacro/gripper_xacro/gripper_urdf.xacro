@@ -1,0 +1,214 @@
+<?xml version="1.0" ?>
+<robot name="daksha_final_urdf" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ==================== GRIPPER LINKS & JOINTS (LEFT & RIGHT) ==================== -->
+
+
+
+  <!-- GRIPPER MOUNTS & FINGERS -->
+  
+  
+  <link name="right_gripper_mount">
+    <inertial>
+      <origin xyz="-0.00012631863662022208 -0.00017498134172999613 -0.01119620732141191" rpy="0 0 0"/>
+      <mass value="0.11525543413048514"/>
+      <inertia ixx="0.000235" iyy="1.6e-05" izz="0.000239" ixy="-5e-06" iyz="4e-06" ixz="0.0"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.020388 0.251285 -0.739464" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/gripper_meshes/right_gripper_mount.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="0.020388 0.251285 -0.739464" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/gripper_meshes/right_gripper_mount.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="right_right_finger">
+    <inertial>
+      <origin xyz="-0.000657 0.005399 -0.022159" rpy="0 0 0"/>
+      <mass value="0.20775946077519883"/>
+      <inertia ixx="8.8e-05" iyy="0.000117" izz="4.7e-05" ixy="-0.0" iyz="1.5e-05" ixz="2e-06"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.014033 0.314875 -0.723462" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/gripper_meshes/right_right_finger.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="silver"/>
+    </visual>
+    <collision>
+      <origin xyz="0.014033 0.314875 -0.723462" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/gripper_meshes/right_right_finger.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="right_left_finger">
+    <inertial>
+      <origin xyz="0.000657 -0.004709 -0.021138" rpy="0 0 0"/>
+      <mass value="0.20775946077519886"/>
+      <inertia ixx="8.8e-05" iyy="0.000117" izz="4.6e-05" ixy="-0.0" iyz="-1.4e-05" ixz="-2e-06"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.014033 0.194875 -0.723462" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/gripper_meshes/right_left_finger.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="silver"/>
+    </visual>
+    <collision>
+      <origin xyz="0.014033 0.194875 -0.723462" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/gripper_meshes/right_left_finger.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="left_gripper_mount">
+    <inertial>
+      <origin xyz="-0.0001263186366177449 0.00017539210303130215 -0.011196207321211404" rpy="0 0 0"/>
+      <mass value="0.1152554341304878"/>
+      <inertia ixx="0.000235" iyy="1.6e-05" izz="0.000239" ixy="5e-06" iyz="-4e-06" ixz="0.0"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.020388 -0.251285 -0.739464" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/gripper_meshes/left_gripper_mount.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="0.020388 -0.251285 -0.739464" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/gripper_meshes/left_gripper_mount.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  
+  <link name="left_left_finger">
+    <inertial>
+      <origin xyz="-0.000657 -0.005399 -0.022159" rpy="0 0 0"/>
+      <mass value="0.20775946077519883"/>
+      <inertia ixx="8.8e-05" iyy="0.000117" izz="4.7e-05" ixy="-0.0" iyz="-1.5e-05" ixz="-2e-06"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.014033 -0.314875 -0.723462" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/gripper_meshes/left_left_finger.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="silver"/>
+    </visual>
+    <collision>
+      <origin xyz="0.014033 -0.314875 -0.723462" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/gripper_meshes/left_left_finger.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  
+  <link name="left_right_finger">
+    <inertial>
+      <origin xyz="0.000657 0.004709 -0.021138" rpy="0 0 0"/>
+      <mass value="0.20775946077519886"/>
+      <inertia ixx="8.8e-05" iyy="0.000117" izz="4.6e-05" ixy="-0.0" iyz="1.4e-05" ixz="2e-06"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.014033 -0.194875 -0.723462" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/gripper_meshes/left_right_finger.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="silver"/>
+    </visual>
+    <collision>
+      <origin xyz="0.014033 -0.194875 -0.723462" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/gripper_meshes/left_right_finger.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+
+
+
+  <!-- GRIPPER JOINTS -->
+  <joint name="right_gripper_base_j" type="fixed">
+    <origin xyz="-0.000938 0.0 -0.095364" rpy="0 0 0"/>
+    <parent link="right_l8"/>
+    <child link="right_gripper_mount"/>
+  </joint>
+
+  <joint name="right_right_finger_j" type="prismatic">
+    <origin xyz="0.0 -0.06 -0.015499" rpy="0 0 0"/>
+    <parent link="right_gripper_mount"/>
+    <child link="right_right_finger"/>
+    <axis xyz="-0.0 0.999957 0.009291"/>
+    <limit upper="0.044" lower="0.0" effort="100" velocity="100"/>
+    <dynamics damping="50.0" friction="50.0"/>
+  </joint>
+
+  <joint name="right_left_finger_j" type="prismatic">
+    <origin xyz="0.0 0.06 -0.015499" rpy="0 0 0"/>
+    <parent link="right_gripper_mount"/>
+    <child link="right_left_finger"/>
+    <axis xyz="-0.0 0.999957 0.009291"/>
+    <limit upper="0.0" lower="-0.04" effort="100" velocity="100"/>
+    <dynamics damping="50.0" friction="50.0"/>
+    <mimic joint="right_right_finger_j" multiplier="-1.0" offset="0.0"/>
+  </joint>
+
+  <joint name="left_gripper_base_j" type="fixed">
+    <origin xyz="-0.000938 0.0 -0.095364" rpy="0 0 0"/>
+    <parent link="left_l8"/>
+    <child link="left_gripper_mount"/>
+  </joint>
+
+  
+  <joint name="left_left_finger_j" type="prismatic">
+    <origin xyz="0.0 0.06 -0.015499" rpy="0 0 0"/>
+    <parent link="left_gripper_mount"/>
+    <child link="left_left_finger"/>
+    <axis xyz="-0.0 -0.999957 0.009291"/>
+    <limit upper="0.044" lower="0.0" effort="100" velocity="100"/>
+    <dynamics damping="50.0" friction="50.0"/>
+  </joint>
+
+  
+  <joint name="left_right_finger_j" type="prismatic">
+    <origin xyz="0.0 -0.06 -0.015499" rpy="0 0 0"/>
+    <parent link="left_gripper_mount"/>
+    <child link="left_right_finger"/>
+    <axis xyz="-0.0 -0.999957 0.009291"/>
+    <limit upper="0.0" lower="-0.04" effort="100" velocity="100"/>
+    <dynamics damping="50.0" friction="50.0"/>
+    <mimic joint="left_left_finger_j" multiplier="-1.0" offset="0.0"/>
+  </joint>
+
+  <!-- ==================== TCP (Tool Center Point) ==================== -->
+  <!-- Centered between fingertips; z-axis is the gripper approach direction -->
+
+  <link name="right_tcp"/>
+
+  <joint name="right_tcp_j" type="fixed">
+    <origin xyz="0.0 0.0 -0.060" rpy="0 1.5708 0"/>
+    <parent link="right_gripper_mount"/>
+    <child link="right_tcp"/>
+  </joint>
+
+  <link name="left_tcp"/>
+
+  <joint name="left_tcp_j" type="fixed">
+    <origin xyz="0.0 0.0 -0.060" rpy="0 1.5708 0"/>
+    <parent link="left_gripper_mount"/>
+    <child link="left_tcp"/>
+  </joint>
+
+</robot>

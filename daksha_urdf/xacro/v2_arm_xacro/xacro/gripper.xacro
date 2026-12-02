@@ -1,0 +1,170 @@
+<?xml version="1.0" ?>
+<!--
+  <xacro:gripper side="right|left" parent="<link>"/>           one Daksha V2 gripper
+  <xacro:arm_with_gripper side="right|left" parent="<link>"/>  arm (arm.xacro) + its gripper on <side>_l7
+  <side>_gripper_base_1 + two prismatic fingers + <side>_tcp (fixed, 60 mm out).
+  Macro file (defines macros, places nothing): included by daksha_v2.xacro.
+  gripper_link: one gripper link (visual + collision from meshes/v2_gripper/).
+  arm_with_gripper needs the arm macro from arm.xacro.
+  Commanded finger joints: right_left_finger_j / left_right_finger_j (0 .. 0.045 m);
+  right_right_finger_j / left_left_finger_j mimic them (multiplier -1).
+  Meshes: meshes/v2_gripper/.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+<!-- one gripper link: same mesh (meshes/v2_gripper/, exported in mm) for visual and collision -->
+<xacro:macro name="gripper_link" params="name mesh origin_xyz origin_rpy:='0 0 0' mass i_xyz ixx iyy izz ixy iyz ixz">
+  <link name="${name}">
+    <inertial>
+      <origin xyz="${i_xyz}" rpy="0 0 0"/>
+      <mass value="${mass}"/>
+      <inertia ixx="${ixx}" iyy="${iyy}" izz="${izz}" ixy="${ixy}" iyz="${iyz}" ixz="${ixz}"/>
+    </inertial>
+    <visual>
+      <origin xyz="${origin_xyz}" rpy="${origin_rpy}"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/v2_gripper/${mesh}" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="silver"/>
+    </visual>
+    <collision>
+      <origin xyz="${origin_xyz}" rpy="${origin_rpy}"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/v2_gripper/${mesh}" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+</xacro:macro>
+
+<xacro:macro name="gripper" params="side parent">
+  <xacro:if value="${side == 'right'}">
+    <xacro:gripper_link
+      name="right_gripper_base_1"
+      mesh="left_gripper_base_1.stl"
+      origin_xyz="-5e-06 -0.275 0.644628"
+      origin_rpy="0 0 0"
+      mass="0.3144856246800137"
+      i_xyz="-9.3705369e-05 -0.001594918458 -0.003839497816"
+      ixx="5.6e-05" iyy="0.000851" izz="0.00089"
+      ixy="0.0" iyz="1e-06" ixz="0.0"/>
+
+    <xacro:gripper_link
+      name="right_right_finger_1"
+      mesh="left_right_finger_1.stl"
+      origin_xyz="0.000613 -0.27342 0.659287"
+      origin_rpy="0 0 0"
+      mass="0.20775946077522242"
+      i_xyz="0.054948409797 0.000657266125 -0.021649627158"
+      ixx="0.000117" iyy="8.8e-05" izz="4.6e-05"
+      ixy="0.0" iyz="-2e-06" ixz="-1.5e-05"/>
+
+    <xacro:gripper_link
+      name="right_left_finger_1"
+      mesh="left_left_finger_1.stl"
+      origin_xyz="0.000613 -0.27342 0.659287"
+      origin_rpy="0 0 0"
+      mass="0.20775946077522242"
+      i_xyz="-0.054948318848 -0.000656284375 -0.021649627158"
+      ixx="0.000117" iyy="8.8e-05" izz="4.6e-05"
+      ixy="0.0" iyz="2e-06" ixz="1.5e-05"/>
+
+    <joint name="right_gripper_base_j" type="fixed">
+      <origin xyz="0.0 0.029125 -0.122" rpy="0 0 0"/>
+      <parent link="${parent}"/>
+      <child link="right_gripper_base_1"/>
+    </joint>
+
+    <joint name="right_right_finger_j" type="prismatic">
+      <origin xyz="-0.000618 -0.00158 -0.014659" rpy="0 0 0"/>
+      <parent link="right_gripper_base_1"/>
+      <child link="right_right_finger_1"/>
+      <axis xyz="1.0 0.0 0.0"/>
+      <mimic joint="right_left_finger_j" multiplier="-1" offset="0"/>
+      <limit upper="0.0" lower="-0.045" effort="100" velocity="100"/>
+    </joint>
+
+    <joint name="right_left_finger_j" type="prismatic">
+      <origin xyz="-0.000618 -0.00158 -0.014659" rpy="0 0 0"/>
+      <parent link="right_gripper_base_1"/>
+      <child link="right_left_finger_1"/>
+      <axis xyz="1.0 0.0 0.0"/>
+      <limit upper="0.045" lower="0.0" effort="100" velocity="100"/>
+    </joint>
+
+    <link name="right_tcp"/>
+    <joint name="right_tcp_j" type="fixed">
+      <origin xyz="0.0 0.0 -0.06" rpy="0 1.5708 -1.570796"/>
+      <parent link="right_gripper_base_1"/>
+      <child link="right_tcp"/>
+    </joint>
+  </xacro:if>
+
+  <xacro:if value="${side == 'left'}">
+    <xacro:gripper_link
+      name="left_gripper_base_1"
+      mesh="right_gripper_base_1.stl"
+      origin_xyz="-6e-06 0.275 0.644628"
+      origin_rpy="0 0 0"
+      mass="0.31448560339012654"
+      i_xyz="-9.4088881e-05 0.001594918565 -0.003840004659"
+      ixx="5.6e-05" iyy="0.000851" izz="0.00089"
+      ixy="0.0" iyz="-1e-06" ixz="0.0"/>
+
+    <xacro:gripper_link
+      name="left_left_finger_1"
+      mesh="right_left_finger_1.stl"
+      origin_xyz="0.000612 0.27342 0.659288"
+      origin_rpy="0 0 0"
+      mass="0.207759460775199"
+      i_xyz="0.054948026291 -0.000657266125 -0.021649134096"
+      ixx="0.000117" iyy="8.8e-05" izz="4.6e-05"
+      ixy="0.0" iyz="2e-06" ixz="-1.5e-05"/>
+
+    <xacro:gripper_link
+      name="left_right_finger_1"
+      mesh="right_right_finger_1.stl"
+      origin_xyz="0.000612 0.27342 0.659288"
+      origin_rpy="0 0 0"
+      mass="0.20775946077519902"
+      i_xyz="-0.054948702354 0.000656284375 -0.021649134096"
+      ixx="0.000117" iyy="8.8e-05" izz="4.6e-05"
+      ixy="0.0" iyz="-2e-06" ixz="1.5e-05"/>
+
+    <joint name="left_gripper_base_j" type="fixed">
+      <origin xyz="0.0 -0.029125 -0.122" rpy="0 0 0"/>
+      <parent link="${parent}"/>
+      <child link="left_gripper_base_1"/>
+    </joint>
+
+    <joint name="left_left_finger_j" type="prismatic">
+      <origin xyz="-0.000618 0.00158 -0.01466" rpy="0 0 0"/>
+      <parent link="left_gripper_base_1"/>
+      <child link="left_left_finger_1"/>
+      <axis xyz="1.0 0.0 0.0"/>
+      <mimic joint="left_right_finger_j" multiplier="-1" offset="0"/>
+      <limit upper="0.0" lower="-0.045" effort="100" velocity="100"/>
+    </joint>
+
+    <joint name="left_right_finger_j" type="prismatic">
+      <origin xyz="-0.000618 0.00158 -0.01466" rpy="0 0 0"/>
+      <parent link="left_gripper_base_1"/>
+      <child link="left_right_finger_1"/>
+      <axis xyz="1.0 0.0 0.0"/>
+      <limit upper="0.045" lower="0.0" effort="100" velocity="100"/>
+    </joint>
+
+    <link name="left_tcp"/>
+    <joint name="left_tcp_j" type="fixed">
+      <origin xyz="0.0 0.0 -0.06" rpy="0 1.5708 1.570796"/>
+      <parent link="left_gripper_base_1"/>
+      <child link="left_tcp"/>
+    </joint>
+  </xacro:if>
+</xacro:macro>
+
+<xacro:macro name="arm_with_gripper" params="side parent">
+  <xacro:arm side="${side}" parent="${parent}"/>
+  <xacro:gripper side="${side}" parent="${side}_l7"/>
+</xacro:macro>
+
+</robot>

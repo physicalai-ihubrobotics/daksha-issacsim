@@ -1,0 +1,290 @@
+<?xml version="1.0" ?>
+<!--
+  <xacro:arm side="right|left" parent="<link>"/>: one Daksha V2 arm, no gripper.
+  6 revolute joints <side>_joint_1..6, links <side>_link_1_1 .. <side>_link_7_1.
+  Macro file (defines macros, places nothing): included by daksha_v2.xacro.
+  arm_link: one arm link (visual + collision from meshes/v2_arm/).
+  Meshes: meshes/v2_arm/. A side's links use the other side's mirrored mesh file
+  (right_link_N_1 <- v2_arm/left_link_N.stl), as exported.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+<!-- one arm link: same mesh (meshes/v2_arm/, exported in mm) for visual and collision -->
+<xacro:macro name="arm_link" params="name mesh origin_xyz origin_rpy:='0 0 0' mass i_xyz ixx iyy izz ixy iyz ixz">
+  <link name="${name}">
+    <inertial>
+      <origin xyz="${i_xyz}" rpy="0 0 0"/>
+      <mass value="${mass}"/>
+      <inertia ixx="${ixx}" iyy="${iyy}" izz="${izz}" ixy="${ixy}" iyz="${iyz}" ixz="${ixz}"/>
+    </inertial>
+    <visual>
+      <origin xyz="${origin_xyz}" rpy="${origin_rpy}"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/v2_arm/${mesh}" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="silver"/>
+    </visual>
+    <collision>
+      <origin xyz="${origin_xyz}" rpy="${origin_rpy}"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/v2_arm/${mesh}" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+</xacro:macro>
+
+<xacro:macro name="arm" params="side parent">
+  <xacro:if value="${side == 'right'}">
+    <xacro:arm_link
+      name="right_l1"
+      mesh="left_link_1.stl"
+      origin_xyz="0.0 0.005 0.0"
+      origin_rpy="0 0 3.141593"
+      mass="1.65"
+      i_xyz="0.00020936250886681326 -0.1799114299249485 -0.0005363691711565158"
+      ixx="0.00172638" iyy="0.00265012" izz="0.00168411"
+      ixy="1.05663e-05" iyz="-2.43839e-05" ixz="1.01599e-05"/>
+
+    <xacro:arm_link
+      name="right_l2"
+      mesh="left_link_2.stl"
+      origin_xyz="-1e-06 0.212 -1e-06"
+      origin_rpy="0 0 3.141593"
+      mass="1.246"
+      i_xyz="0.00032852461411811895 -0.05679523254660521 -0.0009546201289079838"
+      ixx="0.0016692" iyy="0.000990844" izz="0.00130509"
+      ixy="2.66847e-05" iyz="1.01823e-05" ixz="-1.01823e-05"/>
+
+    <xacro:arm_link
+      name="right_l3"
+      mesh="left_link_3.stl"
+      origin_xyz="0.030105 0.275 0.000978"
+      origin_rpy="0 0 3.141593"
+      mass="0.347"
+      i_xyz="0.0052185905639244475 1.0111785010924468e-05 -0.049425084362875855"
+      ixx="0.000442835" iyy="0.000455213" izz="0.000192537"
+      ixy="0.0" iyz="0.0" ixz="0.000107271"/>
+
+    <xacro:arm_link
+      name="right_l4"
+      mesh="left_link_4.stl"
+      origin_xyz="0.275 0.000195 0.088978"
+      origin_rpy="0 0 1.570796"
+      mass="1.904"
+      i_xyz="-0.0004007304562733127 -1.5528822430013528e-05 -0.13564426922437758"
+      ixx="0.0101719" iyy="0.0104645" izz="0.00149016"
+      ixy="-2.46847e-05" iyz="3.4486e-05" ixz="-4.10202e-05"/>
+
+    <xacro:arm_link
+      name="right_l5"
+      mesh="left_link_5.stl"
+      origin_xyz="0.275 0.030295 0.273478"
+      origin_rpy="0 0 1.570796"
+      mass="0.582"
+      i_xyz="0.0 0.0019834400611247437 -0.0794570003912961"
+      ixx="0.00154473" iyy="0.00156059" izz="0.000294833"
+      ixy="0.0" iyz="0.000236851" ixz="0.0"/>
+
+    <xacro:arm_link
+      name="right_l6"
+      mesh="left_link_6.stl"
+      origin_xyz="-5e-06 -0.275 0.416128"
+      origin_rpy="0 0 0"
+      mass="1.133"
+      i_xyz="-1.5725843e-05 -0.000220163816 -0.066279141902"
+      ixx="0.00222942" iyy="0.00208298" izz="0.000645796"
+      ixy="-4.25706e-07" iyz="-9.79125e-06" ixz="1.27712e-06"/>
+
+    <xacro:arm_link
+      name="right_l7"
+      mesh="left_link_7.stl"
+      origin_xyz="-5e-06 -0.245875 0.522628"
+      origin_rpy="0 0 0"
+      mass="1.3725143258300838"
+      i_xyz="4.8036991e-05 0.023476592615 -0.080165401759"
+      ixx="0.001781" iyy="0.001546" izz="0.000748"
+      ixy="0.0" iyz="0.00044" ixz="-1e-06"/>
+
+    <joint name="right_arm_base_j" type="fixed">
+      <origin xyz="0.0 -0.005 0.0" rpy="0 0 0"/>
+      <parent link="${parent}"/>
+      <child link="right_l1"/>
+    </joint>
+
+    <joint name="right_j1" type="revolute">
+      <origin xyz="1e-06 -0.207 1e-06" rpy="0 0 0"/>
+      <parent link="right_l1"/>
+      <child link="right_l2"/>
+      <axis xyz="0.0 -1.0 0.0"/>
+      <limit upper="2.007129" lower="-2.792527" effort="100" velocity="100"/>
+    </joint>
+
+    <joint name="right_j2" type="revolute">
+      <origin xyz="-0.030106 -0.063 -0.000979" rpy="0 0 0"/>
+      <parent link="right_l2"/>
+      <child link="right_l3"/>
+      <axis xyz="1.0 0.0 0.0"/>
+      <limit upper="0.0" lower="-3.141593" effort="100" velocity="100"/>
+    </joint>
+
+    <joint name="right_j3" type="revolute">
+      <origin xyz="0.0303 0.0 -0.088" rpy="0 0 0"/>
+      <parent link="right_l3"/>
+      <child link="right_l4"/>
+      <axis xyz="0.0 0.0 -1.0"/>
+      <limit upper="1.570796" lower="-1.570796" effort="100" velocity="100"/>
+    </joint>
+
+    <joint name="right_j4" type="revolute">
+      <origin xyz="0.0 -0.0301 -0.1845" rpy="0 0 0"/>
+      <parent link="right_l4"/>
+      <child link="right_l5"/>
+      <axis xyz="0.0 1.0 0.0"/>
+      <limit upper="0.0" lower="-2.094395" effort="100" velocity="100"/>
+    </joint>
+
+    <joint name="right_j5" type="revolute">
+      <origin xyz="0.0 0.0303 -0.14265" rpy="0 0 0"/>
+      <parent link="right_l5"/>
+      <child link="right_l6"/>
+      <axis xyz="0.0 0.0 -1.0"/>
+      <limit upper="1.570796" lower="-1.570796" effort="100" velocity="100"/>
+    </joint>
+
+    <joint name="right_j6" type="revolute">
+      <origin xyz="0.0 -0.029125 -0.1065" rpy="0 0 0"/>
+      <parent link="right_l6"/>
+      <child link="right_l7"/>
+      <axis xyz="0.0 -1.0 0.0"/>
+      <limit upper="2.094395" lower="-2.094395" effort="100" velocity="100"/>
+    </joint>
+  </xacro:if>
+
+  <xacro:if value="${side == 'left'}">
+    <xacro:arm_link
+      name="left_l1"
+      mesh="right_link_1.stl"
+      origin_xyz="0.0 -0.005 0.0"
+      origin_rpy="0 0 3.141593"
+      mass="1.65"
+      i_xyz="0.0002087460119325207 0.17991142986537784 -0.000536876102863039"
+      ixx="0.00172638" iyy="0.00265012" izz="0.00168411"
+      ixy="-1.05663e-05" iyz="2.43839e-05" ixz="1.01599e-05"/>
+
+    <xacro:arm_link
+      name="left_l2"
+      mesh="right_link_2.stl"
+      origin_xyz="0.0 -0.212 0.0"
+      origin_rpy="0 0 3.141593"
+      mass="1.246"
+      i_xyz="0.0003289081201583765 0.05679523254660504 -0.0009541270672572067"
+      ixx="0.0016692" iyy="0.000990844" izz="0.00130509"
+      ixy="-2.66847e-05" iyz="-1.01823e-05" ixz="-1.01823e-05"/>
+
+    <xacro:arm_link
+      name="left_l3"
+      mesh="right_link_3.stl"
+      origin_xyz="0.030106 -0.275 0.000978"
+      origin_rpy="0 0 3.141593"
+      mass="0.347"
+      i_xyz="0.005218974069964782 -1.0111785011424068e-05 -0.04942559130122514"
+      ixx="0.000442835" iyy="0.000455213" izz="0.000192537"
+      ixy="0.0" iyz="0.0" ixz="0.000107271"/>
+
+    <xacro:arm_link
+      name="left_l4"
+      mesh="right_link_4.stl"
+      origin_xyz="0.275 -0.000194 0.088978"
+      origin_rpy="0 0 -1.570796"
+      mass="1.904"
+      i_xyz="-0.00040073045583977063 1.591232919105967e-05 -0.13564477616409373"
+      ixx="0.0101719" iyy="0.0104645" izz="0.00149016"
+      ixy="2.46847e-05" iyz="-3.4486e-05" ixz="-4.10202e-05"/>
+
+    <xacro:arm_link
+      name="left_l5"
+      mesh="right_link_5.stl"
+      origin_xyz="0.275 -0.030294 0.273478"
+      origin_rpy="0 0 -1.570796"
+      mass="0.582"
+      i_xyz="0.0 -0.0019830565550872717 -0.07945750732964618"
+      ixx="0.00154473" iyy="0.00156059" izz="0.000294833"
+      ixy="0.0" iyz="-0.000236851" ixz="0.0"/>
+
+    <xacro:arm_link
+      name="left_l6"
+      mesh="right_link_6.stl"
+      origin_xyz="-6e-06 0.275 0.416128"
+      origin_rpy="0 0 0"
+      mass="1.133"
+      i_xyz="-1.610955e-05 0.000220164104 -0.066279648601"
+      ixx="0.00222942" iyy="0.00208298" izz="0.000645796"
+      ixy="4.25706e-07" iyz="9.79125e-06" ixz="1.27712e-06"/>
+
+    <xacro:arm_link
+      name="left_l7"
+      mesh="right_link_7.stl"
+      origin_xyz="-6e-06 0.245875 0.522628"
+      origin_rpy="0 0 0"
+      mass="1.3725143686219272"
+      i_xyz="4.7654658e-05 -0.023476592034 -0.080165909012"
+      ixx="0.001781" iyy="0.001546" izz="0.000748"
+      ixy="0.0" iyz="-0.00044" ixz="-1e-06"/>
+
+    <joint name="left_arm_base_j" type="fixed">
+      <origin xyz="0.0 0.005 0.0" rpy="0 0 0"/>
+      <parent link="${parent}"/>
+      <child link="left_l1"/>
+    </joint>
+
+    <joint name="left_j1" type="revolute">
+      <origin xyz="0.0 0.207 0.0" rpy="0 0 0"/>
+      <parent link="left_l1"/>
+      <child link="left_l2"/>
+      <axis xyz="0.0 -1.0 0.0"/>
+      <limit upper="2.007129" lower="-2.792527" effort="100" velocity="100"/>
+    </joint>
+
+    <joint name="left_j2" type="revolute">
+      <origin xyz="-0.030106 0.063 -0.000978" rpy="0 0 0"/>
+      <parent link="left_l2"/>
+      <child link="left_l3"/>
+      <axis xyz="-1.0 0.0 0.0"/>
+      <limit upper="0.0" lower="-3.141593" effort="100" velocity="100"/>
+    </joint>
+
+    <joint name="left_j3" type="revolute">
+      <origin xyz="0.0303 0.0 -0.088" rpy="0 0 0"/>
+      <parent link="left_l3"/>
+      <child link="left_l4"/>
+      <axis xyz="0.0 0.0 1.0"/>
+      <limit upper="1.570796" lower="-1.570796" effort="100" velocity="100"/>
+    </joint>
+
+    <joint name="left_j4" type="revolute">
+      <origin xyz="0.0 0.0301 -0.1845" rpy="0 0 0"/>
+      <parent link="left_l4"/>
+      <child link="left_l5"/>
+      <axis xyz="0.0 1.0 0.0"/>
+      <limit upper="0.0" lower="-2.094395" effort="100" velocity="100"/>
+    </joint>
+
+    <joint name="left_j5" type="revolute">
+      <origin xyz="0.0 -0.0303 -0.14265" rpy="0 0 0"/>
+      <parent link="left_l5"/>
+      <child link="left_l6"/>
+      <axis xyz="0.0 0.0 1.0"/>
+      <limit upper="1.570796" lower="-1.570796" effort="100" velocity="100"/>
+    </joint>
+
+    <joint name="left_j6" type="revolute">
+      <origin xyz="0.0 0.029125 -0.1065" rpy="0 0 0"/>
+      <parent link="left_l6"/>
+      <child link="left_l7"/>
+      <axis xyz="0.0 -1.0 0.0"/>
+      <limit upper="2.094395" lower="-2.094395" effort="100" velocity="100"/>
+    </joint>
+  </xacro:if>
+</xacro:macro>
+
+</robot>

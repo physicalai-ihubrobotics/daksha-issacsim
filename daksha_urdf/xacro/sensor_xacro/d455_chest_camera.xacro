@@ -1,0 +1,191 @@
+<?xml version="1.0"?>
+<robot name="daksha_d455_chest" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!--
+    D455 chest camera description derived from realsense2_description/_d455.urdf.xacro.
+    Mounted on the robot chest (body link) at xyz="0.138958 0.003269 1.034992" rpy="0 0.8587 0".
+    All TF values are identical to the official macro (use_nominal_extrinsics=true).
+    Visual and collision both use the d455 mesh.
+
+    Key dimensions (meters):
+      body:   124 x 29 x 26 mm
+      mount_from_center_offset : 0.0158
+      glass_to_front           : 0.0001
+      zero_depth_to_glass      : 0.00455
+      mesh_x_offset            : mount_from_center_offset - glass_to_front - zero_depth_to_glass = 0.01115
+      cam_depth_py             : 0.0475
+      cam_depth_pz             : height/2 = 0.0145
+
+    Mesh origin relative to ${name}_link  (same as official use_mesh=true):
+      xyz = (zero_depth_to_glass + glass_to_front,  -cam_depth_py,  0)
+          = (0.00465,  -0.0475,  0)
+      rpy = (pi/2,  0,  pi/2)
+  -->
+
+  <xacro:macro name="d455_camera" params="parent name *origin">
+
+    <xacro:property name="M_PI" value="3.1415926535897931"/>
+
+    <!-- ── dimensions ───────────────────────────────────────────── -->
+    <xacro:property name="cam_height"          value="0.029"/>
+    <xacro:property name="cam_mount_offset"    value="0.0158"/>
+    <xacro:property name="glass_to_front"      value="0.0001"/>
+    <xacro:property name="zero_depth_to_glass" value="0.00455"/>
+    <xacro:property name="mesh_x_offset"       value="${cam_mount_offset - glass_to_front - zero_depth_to_glass}"/>
+    <xacro:property name="cam_depth_py"        value="0.0475"/>
+    <xacro:property name="cam_depth_pz"        value="${cam_height / 2}"/>
+
+    <!-- ── sensor-to-sensor offsets ─────────────────────────────── -->
+    <xacro:property name="depth_to_infra1_offset" value="0.0"/>
+    <xacro:property name="depth_to_infra2_offset" value="-0.095"/>
+    <xacro:property name="depth_to_color_offset"  value="-0.059"/>
+
+    <!-- ── IMU position (datasheet Rev.009 p.114) ───────────────── -->
+    <xacro:property name="imu_px" value="-0.01602"/>
+    <xacro:property name="imu_py" value="-0.03022"/>
+    <xacro:property name="imu_pz" value=" 0.0074"/>
+
+    <!-- ── bottom screw mount (camera origin frame) ─────────────── -->
+    <joint name="${name}_joint" type="fixed">
+      <xacro:insert_block name="origin"/>
+      <parent link="${parent}"/>
+      <child  link="${name}_bottom_screw_frame"/>
+    </joint>
+    <link name="${name}_bottom_screw_frame"/>
+
+    <!-- ── main camera body link ─────────────────────────────────── -->
+    <joint name="${name}_link_joint" type="fixed">
+      <origin xyz="${mesh_x_offset} ${cam_depth_py} ${cam_depth_pz}" rpy="0 0 0"/>
+      <parent link="${name}_bottom_screw_frame"/>
+      <child  link="${name}_link"/>
+    </joint>
+
+    <link name="${name}_link">
+      <visual>
+        <origin xyz="${zero_depth_to_glass + glass_to_front} ${-cam_depth_py} 0"
+                rpy="${M_PI/2} 0 ${M_PI/2}"/>
+        <geometry>
+          <mesh filename="package://daksha_urdf/meshes/sensor_meshes/d455.stl" scale="0.001 0.001 0.001"/>
+        </geometry>
+      </visual>
+      <collision>
+        <origin xyz="${zero_depth_to_glass + glass_to_front} ${-cam_depth_py} 0"
+                rpy="${M_PI/2} 0 ${M_PI/2}"/>
+        <geometry>
+          <mesh filename="package://daksha_urdf/meshes/sensor_meshes/d455.stl" scale="0.001 0.001 0.001"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <mass value="0.072"/>
+        <origin xyz="0 0 0"/>
+        <inertia ixx="0.003881243" ixy="0.0" ixz="0.0"
+                 iyy="0.000498940" iyz="0.0"
+                 izz="0.003879257"/>
+      </inertial>
+    </link>
+
+    <!-- ── depth frame ───────────────────────────────────────────── -->
+    <joint name="${name}_depth_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <parent link="${name}_link"/>
+      <child  link="${name}_depth_frame"/>
+    </joint>
+    <link name="${name}_depth_frame"/>
+
+    <joint name="${name}_depth_optical_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="${-M_PI/2} 0 ${-M_PI/2}"/>
+      <parent link="${name}_depth_frame"/>
+      <child  link="${name}_depth_optical_frame"/>
+    </joint>
+    <link name="${name}_depth_optical_frame"/>
+
+    <!-- ── left IR (infra1) frame ────────────────────────────────── -->
+    <joint name="${name}_infra1_joint" type="fixed">
+      <origin xyz="0 ${depth_to_infra1_offset} 0" rpy="0 0 0"/>
+      <parent link="${name}_link"/>
+      <child  link="${name}_infra1_frame"/>
+    </joint>
+    <link name="${name}_infra1_frame"/>
+
+    <joint name="${name}_infra1_optical_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="${-M_PI/2} 0 ${-M_PI/2}"/>
+      <parent link="${name}_infra1_frame"/>
+      <child  link="${name}_infra1_optical_frame"/>
+    </joint>
+    <link name="${name}_infra1_optical_frame"/>
+
+    <!-- ── right IR (infra2) frame ───────────────────────────────── -->
+    <joint name="${name}_infra2_joint" type="fixed">
+      <origin xyz="0 ${depth_to_infra2_offset} 0" rpy="0 0 0"/>
+      <parent link="${name}_link"/>
+      <child  link="${name}_infra2_frame"/>
+    </joint>
+    <link name="${name}_infra2_frame"/>
+
+    <joint name="${name}_infra2_optical_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="${-M_PI/2} 0 ${-M_PI/2}"/>
+      <parent link="${name}_infra2_frame"/>
+      <child  link="${name}_infra2_optical_frame"/>
+    </joint>
+    <link name="${name}_infra2_optical_frame"/>
+
+    <!-- ── color frame ───────────────────────────────────────────── -->
+    <joint name="${name}_color_joint" type="fixed">
+      <origin xyz="0 ${depth_to_color_offset} 0" rpy="0 0 0"/>
+      <parent link="${name}_link"/>
+      <child  link="${name}_color_frame"/>
+    </joint>
+    <link name="${name}_color_frame"/>
+
+    <joint name="${name}_color_optical_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="${-M_PI/2} 0 ${-M_PI/2}"/>
+      <parent link="${name}_color_frame"/>
+      <child  link="${name}_color_optical_frame"/>
+    </joint>
+    <link name="${name}_color_optical_frame"/>
+
+    <!-- ── IMU frames ─────────────────────────────────────────────── -->
+    <link name="${name}_accel_frame"/>
+    <link name="${name}_accel_optical_frame"/>
+    <link name="${name}_gyro_frame"/>
+    <link name="${name}_gyro_optical_frame"/>
+    <link name="${name}_imu_optical_frame"/>
+
+    <joint name="${name}_accel_joint" type="fixed">
+      <origin xyz="${imu_px} ${imu_py} ${imu_pz}" rpy="0 0 0"/>
+      <parent link="${name}_link"/>
+      <child  link="${name}_accel_frame"/>
+    </joint>
+
+    <joint name="${name}_accel_optical_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="${-M_PI/2} 0 ${-M_PI/2}"/>
+      <parent link="${name}_accel_frame"/>
+      <child  link="${name}_accel_optical_frame"/>
+    </joint>
+
+    <joint name="${name}_gyro_joint" type="fixed">
+      <origin xyz="${imu_px} ${imu_py} ${imu_pz}" rpy="0 0 0"/>
+      <parent link="${name}_link"/>
+      <child  link="${name}_gyro_frame"/>
+    </joint>
+
+    <joint name="${name}_gyro_optical_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="${-M_PI/2} 0 ${-M_PI/2}"/>
+      <parent link="${name}_gyro_frame"/>
+      <child  link="${name}_gyro_optical_frame"/>
+    </joint>
+
+    <joint name="${name}_imu_optical_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <parent link="${name}_gyro_optical_frame"/>
+      <child  link="${name}_imu_optical_frame"/>
+    </joint>
+
+  </xacro:macro>
+
+  <!-- instantiate on d455_chest_cam (bottom screw mount link defined in camera_urdf.xacro) -->
+  <xacro:d455_camera parent="d455_chest_cam" name="d455_chest">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </xacro:d455_camera>
+
+</robot>

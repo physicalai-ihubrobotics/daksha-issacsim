@@ -1,0 +1,76 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 100  # Hz
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    right_arm_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+    left_arm_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+    right_gripper_controller:
+      type: position_controllers/JointGroupPositionController
+
+    left_gripper_controller:
+      type: position_controllers/JointGroupPositionController
+
+
+right_arm_controller:
+  ros__parameters:
+    joints:
+      - right_joint
+      - right_j2
+      - right_j3
+      - right_j4
+      - right_j5
+      - right_j6
+      - right_j7
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+      - velocity
+    allow_partial_joints_goal: false
+    open_loop_control: false
+    allow_integration_in_goal_trajectories: false
+    constraints:
+      stopped_velocity_tolerance: 0.01
+      goal_time: 0.0
+
+
+left_arm_controller:
+  ros__parameters:
+    joints:
+      - left_joint
+      - left_j2
+      - left_j3
+      - left_j4
+      - left_j5
+      - left_j6
+      - left_j7
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+      - velocity
+    allow_partial_joints_goal: false
+    open_loop_control: false
+    allow_integration_in_goal_trajectories: false
+    constraints:
+      stopped_velocity_tolerance: 0.01
+      goal_time: 0.0
+
+
+right_gripper_controller:
+  ros__parameters:
+    joints:
+      - right_right_finger_j
+
+
+left_gripper_controller:
+  ros__parameters:
+    joints:
+      - left_left_finger_j

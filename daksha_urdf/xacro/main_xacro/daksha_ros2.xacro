@@ -1,0 +1,29 @@
+<?xml version="1.0" ?>
+<robot name="daksha_final_urdf" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Full robot — base + torso -->
+  <xacro:include filename="$(find daksha_urdf)/xacro/main_xacro/materials.xacro" />
+  <xacro:include filename="$(find daksha_urdf)/xacro/base_xacro/base_wheel.xacro" />
+  <xacro:include filename="$(find daksha_urdf)/xacro/body_xacro/body_urdf.xacro" />
+  <xacro:include filename="$(find daksha_urdf)/xacro/head_xacro/head_urdf.xacro" />
+  <xacro:include filename="$(find daksha_urdf)/xacro/arm_xacro/arm_urdf.xacro" />
+  <xacro:include filename="$(find daksha_urdf)/xacro/gripper_xacro/gripper_urdf.xacro" />
+  <xacro:include filename="$(find daksha_urdf)/xacro/sensor_xacro/camera_urdf.xacro" />
+  <xacro:include filename="$(find daksha_urdf)/xacro/sensor_xacro/gripper_cam_d405.xacro" />
+  <xacro:include filename="$(find daksha_urdf)/xacro/sensor_xacro/d455_chest_camera.xacro" />
+  <!-- daksha_control.xacro (mock "DakshaSystem") is not included: its joints right_joint /
+       left_joint / right_wheel_joint do not exist and the arm joints are already claimed by
+       RightArmSystem / LeftArmSystem below, so ros2_control fails to load with it. -->
+  <!-- <xacro:include filename="$(find daksha_urdf)/xacro/arm_xacro/daksha_control.xacro" /> -->
+  <xacro:include filename="$(find daksha_urdf)/xacro/base_xacro/base_ros2_controller.xacro" />
+  <!-- Arm motor control mode: mit (default, arm_bringup.launch.py) or
+       posvel (all arm + gripper motors POS_VEL; arm_bringup_posvel.launch.py). -->
+  <xacro:arg name="control_mode" default="mit"/>
+  <xacro:if value="${'$(arg control_mode)' == 'posvel'}">
+    <xacro:include filename="$(find daksha_urdf)/xacro/arm_xacro/tarso_ros2_controller_posvel.xacro" />
+  </xacro:if>
+  <xacro:unless value="${'$(arg control_mode)' == 'posvel'}">
+    <xacro:include filename="$(find daksha_urdf)/xacro/arm_xacro/tarso_ros2_controller.xacro" />
+  </xacro:unless>
+
+</robot>

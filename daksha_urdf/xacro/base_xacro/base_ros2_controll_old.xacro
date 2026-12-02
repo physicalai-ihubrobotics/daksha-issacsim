@@ -1,0 +1,235 @@
+<?xml version="1.0" ?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Wheel drive: settings + DraxHardware ros2_control block (from base_wheel.xacro) -->
+
+  <!-- ── Physical robot geometry ─────────────────────────────────────────── -->
+  <xacro:property name="wheel_circumference"  value="0.53407"/>   <!-- metres (17.0 cm wheel diameter) -->
+  <xacro:property name="wheel_radius"         value="${wheel_circumference / (2 * pi)}"/>  <!-- ≈ 0.0850 m -->
+  <xacro:property name="wheel_distance"       value="0.328"/>   <!-- centre-to-centre track, m; was 0.30. = controllers.yaml wheel_separation (odom), so the drive's 1.0 rad/s clamp is a real 1.0 rad/s. URDF joints (CAD) say 0.325: measure and calibrate (odom_calibration) - stock_bot 2026-11-12 -->
+  <xacro:property name="wheel_half"           value="${wheel_distance / 2.0}"/>  <!-- 0.14 m -->
+  <xacro:property name="wheel_thickness"      value="0.04"/>    <!-- metres -->
+  <xacro:property name="ticks_per_revolution" value="16384"/>   <!-- ZLAC8015D: 4096 lines x 4, measured 2026-10-20 -->
+
+  <!-- ── Wheel drive type ───────────────────────────────────────────────────
+       motor_driver: zlac = ZLAC8015D (one node, both wheels as channel 1/2)
+                     l2d  = two single-axis drives (left node 1, right node 2)
+                     auto = probe the CAN bus at startup (ZLAC answers 0x2031, L2D answers 0x2FF0:09)
+       Set with: ros2 launch hardware hardware.launch.py motor_driver:=l2d
+       The unprefixed settings below are the zlac ones; l2d_* overrides them for the L2D drives. -->
+  <xacro:arg name="motor_driver" default="auto"/>
+
+  <!-- ── CANopen / motor configuration (zlac) ─────────────────────────────── -->
+  <!-- CAN transport (hardware can_bus.hpp, same as rect_base_ws, 2026-11-12):
+       can_backend auto = kernel can_interface if it exists, else PEAK PCAN-USB (userspace libusb), else candleLight.
+       Kernel can0/can1/can2 names change per boot on the Jetson, so the default pcan0 (absent unless the
+       70-daksha-can-names udev rule is installed) makes auto pick the PEAK adapter from userspace. -->
+  <xacro:arg name="can_backend"    default="auto"/>
+  <xacro:arg name="can_interface"  default="pcan0"/>
+  <xacro:arg name="can_bitrate"    default="500000"/>
+  <xacro:arg name="pcan_serial"    default="any"/>
+  <xacro:arg name="pcan_channel"   default="0"/>      <!-- PEAK connector 1 = wheel drives -->
+  <xacro:arg name="gs_usb_serial"  default="any"/>
+  <xacro:arg name="gs_usb_channel" default="0"/>
+  <xacro:property name="can_interface"        value="$(arg can_interface)"/>
+  <xacro:property name="left_node_id"         value="1"/>
+  <xacro:property name="right_node_id"        value="1"/>       <!-- ZLAC8015D: node 1 drives both wheels -->
+  <xacro:property name="left_channel"         value="1"/>       <!-- 0x60FF:01 / 0x6064:01 -->
+  <xacro:property name="right_channel"        value="2"/>       <!-- 0x60FF:02 / 0x6064:02 -->
+  <xacro:property name="invert_left"          value="false"/>
+  <xacro:property name="invert_right"         value="true"/>    <!-- right motor mounted mirrored -->
+  <xacro:property name="nmt_start"            value="true"/>
+  <xacro:property name="fix_din3"             value="false"/>   <!-- old drive only; 0x2010 is EEPROM save on the ZLAC8015D -->
+  <xacro:property name="motor_mode"           value="3"/>       <!-- 0x6060 = 3 profile velocity -->
+  <xacro:property name="timeout_sec"          value="0.35"/>
+  <xacro:property name="retries"              value="3"/>
+  <xacro:property name="feedback_resolution"  value="4096"/>
+  <xacro:property name="precise_speed_command" value="true"/>
+  <xacro:property name="keep_enabled"         value="false"/>
+
+  <!-- ── L2D drives (from fxyas/amr_base only_wheel_odom reference.xacro) ── -->
+  <xacro:arg name="l2d_left_node_id"  default="16"/>  <!-- SDO scan 2026-11-20 through the STM32 bridge: L2D drives answer as nodes 16 + 17 (1 + 2 until then) -->
+  <xacro:arg name="l2d_right_node_id" default="17"/>
+  <xacro:property name="l2d_left_node_id"          value="$(arg l2d_left_node_id)"/>
+  <xacro:property name="l2d_right_node_id"         value="$(arg l2d_right_node_id)"/>
+  <xacro:property name="l2d_ticks_per_revolution"  value="4096"/>    <!-- encoder 0x6063 counts/rev -->
+  <xacro:property name="l2d_invert_left"           value="true"/>    <!-- VERIFY on this chassis (wheels lifted) -->
+  <xacro:property name="l2d_invert_right"          value="false"/>
+  <xacro:property name="l2d_invert_odometry_left"  value="true"/>    <!-- must match l2d_invert_left -->
+  <xacro:property name="l2d_invert_odometry_right" value="false"/>
+  <xacro:property name="l2d_fix_din3"              value="true"/>    <!-- clears DIN3 bit in 0x2010:01/02 -->
+  <xacro:property name="l2d_motor_mode"            value="3"/>       <!-- 0x6060 = 3 velocity (drive reads 3) -->
+  <xacro:property name="l2d_feedback_resolution"   value="4096"/>    <!-- 0x60FF:00 = rpm*512*res/1875 -->
+
+  <!-- ── Velocity / RPM limits ─────────────────────────────────────────────  -->
+  <xacro:property name="max_linear_velocity"    value="2.0"/>   <!-- m/s; was 1.0 (2026-11-02: 2 m/s ceiling, Nav2 default stays 0.5) -->
+  <xacro:property name="max_angular_velocity"   value="1.0"/>   <!-- rad/s — matches motor.py -->
+  <xacro:property name="max_rpm"                value="260"/>   <!-- was 120; 2.0 m/s = 225 RPM with 0.534 m circumference wheels + correction headroom (2026-11-02) -->
+  <xacro:property name="motor_command_timeout"  value="0.5"/>   <!-- s    -->
+
+  <!-- ── Slew rate limiter ─────────────────────────────────────────────────  -->
+  <xacro:property name="ramp_enabled"           value="true"/>
+  <xacro:property name="accel_rpm_per_sec"      value="100.0"/>   <!-- ≥50 keeps step=1 explicit (50 RPM/s); matches motor.py effective rate -->
+  <xacro:property name="decel_rpm_per_sec"      value="150.0"/>  <!-- 4 RPM/cycle = 200 RPM/s = 0.15s stop; matches motor.py -->
+
+  <!-- ── Odometry encoder corrections ─────────────────────────────────────  -->
+  <xacro:property name="swap_odometry_wheels"         value="false"/>   <!-- Fixes RViz wheel visualization without touching hardware -->
+  <xacro:property name="invert_odometry_left"         value="false"/>   <!-- must match invert_left -->
+  <xacro:property name="invert_odometry_right"        value="true"/>    <!-- must match invert_right -->
+  <xacro:property name="invert_odometry_linear"       value="false"/>
+  <xacro:property name="invert_odometry_angular"      value="false"/>
+  <xacro:property name="swap_angular_linear_odometry" value="false"/>
+
+  <!-- ── CMD_VEL mapping corrections (matches motor.py defaults) ──────────  -->
+  <xacro:property name="swap_cmd_vel_wheels"           value="false"/>   <!-- Kept false so hardware motor commands remain untouched -->
+  <xacro:property name="invert_cmd_vel_angular"        value="false"/>   <!-- KEY: matches Python default -->
+  <xacro:property name="invert_cmd_vel_linear"         value="false"/>    <!-- Flips forward/backward -->
+  <xacro:property name="swap_angular_linear_cmd_vel"   value="false"/>
+
+  <!-- ── Balance controller ────────────────────────────────────────────────  -->
+  <xacro:property name="balance_enabled"      value="false"/>
+  <xacro:property name="balance_kp"           value="0.004"/> <!-- matches motor.py; was 10× too strong -->
+  <xacro:property name="max_correction_rpm"   value="40"/>
+  <xacro:property name="safe_balance_ratio"   value="0.30"/>
+
+  <!-- ── IMU ───────────────────────────────────────────────────────────────  -->
+  <xacro:property name="use_imu_yaw"                  value="false"/>
+  <xacro:property name="imu_topic"                    value="/bno055/imu"/>
+  <xacro:property name="imu_yaw_timeout"              value="0.30"/>
+  <xacro:property name="use_imu_gyro_extrapolation"   value="true"/>
+  <xacro:property name="max_imu_extrapolation"        value="0.12"/>
+  <xacro:property name="invert_imu_yaw"               value="false"/>
+
+  <!-- ── Safety ────────────────────────────────────────────────────────────  -->
+  <xacro:property name="emergency_stop_topic"  value="/emergency_stop"/>
+
+  <!-- ── Diagnostics ───────────────────────────────────────────────────────  -->
+  <xacro:property name="diagnostics_period_sec"           value="1.0"/>
+  <xacro:property name="diagnostic_temperature_index"     value="0"/>
+  <xacro:property name="diagnostic_temperature_subindex"  value="0"/>
+  <xacro:property name="diagnostic_temperature_scale"     value="1.0"/>
+  <xacro:property name="diagnostic_voltage_index"         value="0"/>
+  <xacro:property name="diagnostic_voltage_subindex"      value="0"/>
+  <xacro:property name="diagnostic_voltage_scale"         value="1.0"/>
+
+
+
+  <ros2_control name="DraxSystem" type="system">
+    <hardware>
+      <plugin>hardware/DraxHardware</plugin>
+
+      <!-- Wheel drive: zlac | l2d | auto -->
+      <param name="motor_driver">$(arg motor_driver)</param>
+
+      <!-- L2D overrides (used when motor_driver is l2d, or auto detects L2D) -->
+      <param name="l2d_left_node_id">${l2d_left_node_id}</param>
+      <param name="l2d_right_node_id">${l2d_right_node_id}</param>
+      <param name="l2d_ticks_per_revolution">${l2d_ticks_per_revolution}</param>
+      <param name="l2d_invert_left">${l2d_invert_left}</param>
+      <param name="l2d_invert_right">${l2d_invert_right}</param>
+      <param name="l2d_invert_odometry_left">${l2d_invert_odometry_left}</param>
+      <param name="l2d_invert_odometry_right">${l2d_invert_odometry_right}</param>
+      <param name="l2d_fix_din3">${l2d_fix_din3}</param>
+      <param name="l2d_mode">${l2d_motor_mode}</param>
+      <param name="l2d_feedback_resolution">${l2d_feedback_resolution}</param>
+
+      <!-- CAN bus -->
+      <param name="can_interface">${can_interface}</param>
+      <param name="can_backend">$(arg can_backend)</param>
+      <param name="can_bitrate">$(arg can_bitrate)</param>
+      <param name="pcan_serial">$(arg pcan_serial)</param>
+      <param name="pcan_channel">$(arg pcan_channel)</param>
+      <param name="gs_usb_serial">$(arg gs_usb_serial)</param>
+      <param name="gs_usb_channel">$(arg gs_usb_channel)</param>
+      <param name="left_node_id">${left_node_id}</param>
+      <param name="right_node_id">${right_node_id}</param>
+      <param name="left_channel">${left_channel}</param>
+      <param name="right_channel">${right_channel}</param>
+
+      <!-- Robot geometry — also used by launch to configure diff_drive_controller -->
+      <param name="wheel_circumference">${wheel_circumference}</param>
+      <param name="wheel_distance">${wheel_distance}</param>
+      <param name="ticks_per_revolution">${ticks_per_revolution}</param>
+
+      <!-- Motor direction -->
+      <param name="invert_left">${invert_left}</param>
+      <param name="invert_right">${invert_right}</param>
+
+      <!-- CANopen init -->
+      <param name="nmt_start">${nmt_start}</param>
+      <param name="fix_din3">${fix_din3}</param>
+      <param name="mode">${motor_mode}</param>
+      <param name="timeout_sec">${timeout_sec}</param>
+      <param name="retries">${retries}</param>
+      <param name="feedback_resolution">${feedback_resolution}</param>
+      <param name="precise_speed_command">${precise_speed_command}</param>
+      <param name="keep_enabled">${keep_enabled}</param>
+
+      <!-- Velocity / RPM limits -->
+      <param name="max_linear_velocity">${max_linear_velocity}</param>
+      <param name="max_angular_velocity">${max_angular_velocity}</param>
+      <param name="max_rpm">${max_rpm}</param>
+      <param name="motor_command_timeout">${motor_command_timeout}</param>
+
+      <!-- Slew rate -->
+      <param name="ramp_enabled">${ramp_enabled}</param>
+      <param name="accel_rpm_per_sec">${accel_rpm_per_sec}</param>
+      <param name="decel_rpm_per_sec">${decel_rpm_per_sec}</param>
+
+      <!-- Odometry corrections -->
+      <param name="swap_odometry_wheels">${swap_odometry_wheels}</param>
+      <param name="invert_odometry_left">${invert_odometry_left}</param>
+      <param name="invert_odometry_right">${invert_odometry_right}</param>
+      <param name="invert_odometry_linear">${invert_odometry_linear}</param>
+      <param name="invert_odometry_angular">${invert_odometry_angular}</param>
+      <param name="swap_angular_linear_odometry">${swap_angular_linear_odometry}</param>
+
+      <!-- CMD_VEL mapping -->
+      <param name="swap_cmd_vel_wheels">${swap_cmd_vel_wheels}</param>
+      <param name="invert_cmd_vel_angular">${invert_cmd_vel_angular}</param>
+      <param name="invert_cmd_vel_linear">${invert_cmd_vel_linear}</param>
+      <param name="swap_angular_linear_cmd_vel">${swap_angular_linear_cmd_vel}</param>
+
+      <!-- Balance -->
+      <param name="balance_enabled">${balance_enabled}</param>
+      <param name="balance_kp">${balance_kp}</param>
+      <param name="max_correction_rpm">${max_correction_rpm}</param>
+      <param name="safe_balance_ratio">${safe_balance_ratio}</param>
+
+      <!-- IMU -->
+      <param name="use_imu_yaw">${use_imu_yaw}</param>
+      <param name="imu_topic">${imu_topic}</param>
+      <param name="imu_yaw_timeout">${imu_yaw_timeout}</param>
+      <param name="use_imu_gyro_extrapolation">${use_imu_gyro_extrapolation}</param>
+      <param name="max_imu_extrapolation">${max_imu_extrapolation}</param>
+      <param name="invert_imu_yaw">${invert_imu_yaw}</param>
+
+      <!-- Safety -->
+      <param name="emergency_stop_topic">${emergency_stop_topic}</param>
+
+      <!-- Diagnostics -->
+      <param name="diagnostics_period_sec">${diagnostics_period_sec}</param>
+      <param name="diagnostic_temperature_index">${diagnostic_temperature_index}</param>
+      <param name="diagnostic_temperature_subindex">${diagnostic_temperature_subindex}</param>
+      <param name="diagnostic_temperature_scale">${diagnostic_temperature_scale}</param>
+      <param name="diagnostic_voltage_index">${diagnostic_voltage_index}</param>
+      <param name="diagnostic_voltage_subindex">${diagnostic_voltage_subindex}</param>
+      <param name="diagnostic_voltage_scale">${diagnostic_voltage_scale}</param>
+
+    </hardware>
+
+    <joint name="left_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+
+    <joint name="right_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+
+  </ros2_control>
+
+</robot>

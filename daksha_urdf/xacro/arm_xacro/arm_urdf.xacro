@@ -1,0 +1,473 @@
+<?xml version="1.0" ?>
+<robot name="daksha_final_urdf" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ==================== ARM LINKS (LEFT & RIGHT) ==================== -->
+
+  <!-- RIGHT ARM LINKS -->
+  <link name="right_l1">
+    <inertial>
+      <origin xyz="0.0008919453067110089 -0.037131218559532025 0.0004607216685259541" rpy="0 0 0"/>
+      <mass value="1.05"/>
+      <inertia ixx="0.00104189" iyy="0.00129699" izz="0.000864661" ixy="3.05072e-05" iyz="1.2784e-05" ixz="-5.52035e-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0.014212 0.128836 -1.286675" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/arm_meshes/right_link_1.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="0.014212 0.128836 -1.286675" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/arm_meshes/right_link_1.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="right_l2">
+    <inertial>
+      <origin xyz="-0.0008529629713289882 -0.056304828920372835 4.62406777312907e-07" rpy="0 0 0"/>
+      <mass value="1.091"/>
+      <inertia ixx="0.00133842" iyy="0.000851719" izz="0.0010254" ixy="8.33384e-06" iyz="0.0" ixz="0.0" />
+    </inertial>
+    <visual>
+      <origin xyz="0.012587 0.199636 -1.286675" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/arm_meshes/right_link_2.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="0.012587 0.199636 -1.286675" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/arm_meshes/right_link_2.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="right_l3">
+    <inertial>
+      <origin xyz="-0.024165610076679764 -0.00012800776987703655 -0.018592901475805723" rpy="0 0 0"/>
+      <mass value="0.25"/>
+      <inertia ixx="0.000444316" iyy="0.000615326" izz="0.000487903" ixy="2.2238e-06" iyz="3.33571e-06" ixz="1.04519e-05" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.017513 0.259636 -1.286675" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/arm_meshes/right_link_3.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.017513 0.259636 -1.286675" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/arm_meshes/right_link_3.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="right_l4">
+    <inertial>
+      <origin xyz="-0.0010219725400524224 -0.000498924775384102 -0.0896546823732387" rpy="0 0 0"/>
+      <mass value="1.103"/>
+      <inertia ixx="0.00468978" iyy="0.00454909" izz="0.00106639" ixy="-2.16432e-06" iyz="-4.69967e-05" ixz="-5.00886e-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0.012932 0.259636 -1.220425" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/arm_meshes/right_link_4.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="0.012932 0.259636 -1.220425" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/arm_meshes/right_link_4.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="right_l5">
+    <inertial>
+      <origin xyz="-0.00028701417903410215 0.00026532872429491094 -0.0736627018346262" rpy="0 0 0"/>
+      <mass value="0.577"/>
+      <inertia ixx="0.000639754" iyy="0.000571427" izz="0.000524858" ixy="-1.14514e-06" iyz="1.14514e-05" ixz="6.48915e-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0.012932 0.260139 -1.066675" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/arm_meshes/right_link_5.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="0.012932 0.260139 -1.066675" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/arm_meshes/right_link_5.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="right_l6">
+    <inertial>
+      <origin xyz="0.0005162587342796721 -5.849184939971108e-05 -0.040083023518087235" rpy="0 0 0"/>
+      <mass value="0.402"/>
+      <inertia ixx="0.000286752" iyy="0.000323929" izz="0.000294821" ixy="0.0" iyz="0.0" ixz="0.0" />
+    </inertial>
+    <visual>
+      <origin xyz="0.012932 0.259381 -0.960675" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/arm_meshes/right_link_6.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="0.012932 0.259381 -0.960675" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/arm_meshes/right_link_6.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="right_l7">
+    <inertial>
+      <origin xyz="5.011354447488105e-05 0.0006129202096909481 -0.06985717470939279" rpy="0 0 0"/>
+      <mass value="0.542"/>
+      <inertia ixx="0.000503242" iyy="0.000536927" izz="0.000354299" ixy="8.11681e-07" iyz="3.65256e-06" ixz="5.68177e-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0.013285 0.259606 -0.913962" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/arm_meshes/right_link_7.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="0.013285 0.259606 -0.913962" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/arm_meshes/right_link_7.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="right_l8">
+    <inertial>
+      <origin xyz="0.007796414689939065 0.007271251759913746 -0.06038318897373218" rpy="0 0 0"/>
+      <mass value="0.524"/>
+      <inertia ixx="0.000407234" iyy="0.000607778" izz="0.000513525" ixy="3.84183e-06" iyz="-3.53448e-05" ixz="3.3552e-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0.013126 0.261317 -0.834184" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/arm_meshes/right_link_8.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="0.013126 0.261317 -0.834184" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/arm_meshes/right_link_8.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- LEFT ARM LINKS -->
+  <link name="left_l1">
+    <inertial>
+      <origin xyz="0.0008919453067216584 0.037131629320359016 0.0004607216685390547" rpy="0 0 0"/>
+      <mass value="1.05"/>
+      <inertia ixx="0.00104189" iyy="0.00129699" izz="0.000864661" ixy="-3.05072e-05" iyz="-1.2784e-05" ixz="-5.52035e-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0.014212 -0.129333 -1.286675" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/arm_meshes/left_link_1.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="0.014212 -0.129333 -1.286675" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/arm_meshes/left_link_1.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="left_l2">
+    <inertial>
+      <origin xyz="-0.0008529629713182278 0.05630523968119955 4.6240679618669844e-07" rpy="0 0 0"/>
+      <mass value="1.091"/>
+      <inertia ixx="0.00133842" iyy="0.000851719" izz="0.0010254" ixy="-8.33384e-06" iyz="0.0" ixz="0.0" />
+    </inertial>
+    <visual>
+      <origin xyz="0.012587 -0.200133 -1.286675" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/arm_meshes/left_link_2.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="0.012587 -0.200133 -1.286675" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/arm_meshes/left_link_2.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="left_l3">
+    <inertial>
+      <origin xyz="-0.024165612445138117 0.00012841852135164755 -0.018592901355240832" rpy="0 0 0"/>
+      <mass value="0.25"/>
+      <inertia ixx="0.000444316" iyy="0.000615326" izz="0.000487903" ixy="-2.2238e-06" iyz="-3.33571e-06" ixz="1.04519e-05" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.017513 -0.260133 -1.286675" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/arm_meshes/left_link_3.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.017513 -0.260133 -1.286675" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/arm_meshes/left_link_3.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="left_l4">
+    <inertial>
+      <origin xyz="-0.001021959292219021 0.0004993820167750185 -0.08965464720775773" rpy="0 0 0"/>
+      <mass value="1.103"/>
+      <inertia ixx="0.00468978" iyy="0.00454909" izz="0.00106639" ixy="2.16432e-06" iyz="4.69967e-05" ixz="-5.00886e-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0.012932 -0.260133 -1.220425" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/arm_meshes/left_link_4.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="0.012932 -0.260133 -1.220425" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/arm_meshes/left_link_4.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="left_l5">
+    <inertial>
+      <origin xyz="-0.0002869658378675619 -0.0002649317509382798 -0.07366271077530717" rpy="0 0 0"/>
+      <mass value="0.577"/>
+      <inertia ixx="0.000639754" iyy="0.000571427" izz="0.000524858" ixy="1.14514e-06" iyz="-1.14514e-05" ixz="6.48915e-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0.012932 -0.260636 -1.066675" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/arm_meshes/left_link_5.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="0.012932 -0.260636 -1.066675" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/arm_meshes/left_link_5.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="left_l6">
+    <inertial>
+      <origin xyz="0.0001934740496259222 5.790261419863496e-05 -0.04008302352042237" rpy="0 0 0"/>
+      <mass value="0.402"/>
+      <inertia ixx="0.000286752" iyy="0.000323929" izz="0.000294821" ixy="0.0" iyz="0.0" ixz="0.0" />
+    </inertial>
+    <visual>
+      <origin xyz="0.012932 -0.259879 -0.960675" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/arm_meshes/left_link_6.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="0.012932 -0.259879 -0.960675" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/arm_meshes/left_link_6.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="left_l7">
+    <inertial>
+      <origin xyz="5.0327137638195296e-05 -0.0006125048908596775 -0.06985718095757942" rpy="0 0 0"/>
+      <mass value="0.542"/>
+      <inertia ixx="0.000503242" iyy="0.000536927" izz="0.000354299" ixy="-8.11681e-07" iyz="-3.65256e-06" ixz="5.68177e-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0.013608 -0.260103 -0.913962" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/arm_meshes/left_link_7.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="0.013608 -0.260103 -0.913962" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/arm_meshes/left_link_7.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="left_l8">
+    <inertial>
+      <origin xyz="0.007796221143991904 -0.007270841379522937 -0.06038313308145726" rpy="0 0 0"/>
+      <mass value="0.524"/>
+      <inertia ixx="0.000407234" iyy="0.000607778" izz="0.000513525" ixy="-3.84183e-06" iyz="3.53448e-05" ixz="3.3552e-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0.013449 -0.261814 -0.834184" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/arm_meshes/left_link_8.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="0.013449 -0.261814 -0.834184" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/arm_meshes/left_link_8.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+
+  <!-- ==================== ARM JOINTS ==================== -->
+
+  <!-- RIGHT ARM JOINTS -->
+  <joint name="right_arm_base_j" type="fixed">
+    <origin xyz="-0.014212 -0.128836 1.055675" rpy="0 0 0"/>
+    <parent link="body"/>
+    <child link="right_l1"/>
+  </joint>
+
+  <joint name="right_j1" type="revolute">
+    <origin xyz="0.001625 -0.0708 0.0" rpy="0 0 0"/>
+    <parent link="right_l1"/>
+    <child link="right_l2"/>
+    <axis xyz="-0.0 -1.0 -0.0"/>
+    <limit upper="3.490659" lower="-1.396263" effort="100" velocity="100"/>
+  </joint>
+
+  <joint name="right_j2" type="revolute">
+    <origin xyz="0.0301 -0.06 0.0" rpy="0 0 0"/>
+    <parent link="right_l2"/>
+    <child link="right_l3"/>
+    <axis xyz="1.0 -0.0 -0.0"/>
+    <limit upper="0.174533" lower="-3.141593" effort="100" velocity="100"/>
+  </joint>
+
+  <joint name="right_j3" type="revolute">
+    <origin xyz="-0.030445 0.0 -0.06625" rpy="0 0 0"/>
+    <parent link="right_l3"/>
+    <child link="right_l4"/>
+    <axis xyz="-0.0 0.0 -1.0"/>
+    <limit upper="1.570796" lower="-1.570796" effort="100" velocity="100"/>
+  </joint>
+
+  <joint name="right_j4" type="revolute">
+    <origin xyz="0.0 -0.000503 -0.15375" rpy="0 0 0"/>
+    <parent link="right_l4"/>
+    <child link="right_l5"/>
+    <axis xyz="-0.0 1.0 0.0"/>
+    <limit upper="0.0" lower="-2.094395" effort="100" velocity="100"/>
+  </joint>
+
+  <joint name="right_j5" type="revolute">
+    <origin xyz="0.0 0.000758 -0.106" rpy="0 0 -1.570796"/>
+    <parent link="right_l5"/>
+    <child link="right_l6"/>
+    <axis xyz="0.0 0.0 -1.0"/>
+    <limit upper="1.570796" lower="-1.570796" effort="100" velocity="100"/>
+  </joint>
+
+  <joint name="right_j6" type="revolute">
+    <origin xyz="-0.000353 -0.000225 -0.046713" rpy="0 0 0"/>
+    <parent link="right_l6"/>
+    <child link="right_l7"/>
+    <axis xyz="1.0 -0.0 0.0"/>
+    <limit upper="0.785398" lower="-0.785398" effort="100" velocity="100"/>
+  </joint>
+
+  <joint name="right_j7" type="revolute">
+    <origin xyz="0.000159 -0.001711 -0.079778" rpy="0 0 0"/>
+    <parent link="right_l7"/>
+    <child link="right_l8"/>
+    <axis xyz="0.0 -0.999957 -0.009291"/>
+    <limit upper="1.570796" lower="-1.570796" effort="100" velocity="100"/>
+  </joint>
+
+  <!-- LEFT ARM JOINTS -->
+  <joint name="left_arm_base_j" type="fixed">
+    <origin xyz="-0.014212 0.129333 1.055675" rpy="0 0 0"/>
+    <parent link="body"/>
+    <child link="left_l1"/>
+  </joint>
+
+  <joint name="left_j1" type="revolute">
+    <origin xyz="0.001625 0.0708 0.0" rpy="0 0 0"/>
+    <parent link="left_l1"/>
+    <child link="left_l2"/>
+    <axis xyz="-0.0 -1.0 -0.0"/>
+    <limit upper="3.490659" lower="-1.396263" effort="100" velocity="100"/>
+  </joint>
+
+  <joint name="left_j2" type="revolute">
+    <origin xyz="0.0301 0.06 0.0" rpy="0 0 0"/>
+    <parent link="left_l2"/>
+    <child link="left_l3"/>
+    <axis xyz="-1.0 0.0 0.0"/>
+    <limit upper="0.174533" lower="-3.141593" effort="100" velocity="100"/>
+  </joint>
+
+  <joint name="left_j3" type="revolute">
+    <origin xyz="-0.030445 0.0 -0.06625" rpy="0 0 0"/>
+    <parent link="left_l3"/>
+    <child link="left_l4"/>
+    <axis xyz="-0.0 0.0 -1.0"/>
+    <limit upper="1.570796" lower="-1.570796" effort="100" velocity="100"/>
+  </joint>
+
+  <joint name="left_j4" type="revolute">
+    <origin xyz="0.0 0.000503 -0.15375" rpy="0 0 0"/>
+    <parent link="left_l4"/>
+    <child link="left_l5"/>
+    <axis xyz="0.0 1.0 0.0"/>
+    <limit upper="0.1" lower="-2.094395" effort="100" velocity="100"/>
+  </joint>
+
+  <joint name="left_j5" type="revolute">
+    <origin xyz="0.0 -0.000757 -0.106" rpy="0 0 1.570796"/>
+    <parent link="left_l5"/>
+    <child link="left_l6"/>
+    <axis xyz="0.0 0.0 -1.0"/>
+    <limit upper="1.570796" lower="-1.570796" effort="100" velocity="100"/>
+  </joint>
+
+  <joint name="left_j6" type="revolute">
+    <origin xyz="-0.000676 0.000224 -0.046713" rpy="0 0 0"/>
+    <parent link="left_l6"/>
+    <child link="left_l7"/>
+    <axis xyz="-1.0 -0.0 0.0"/>
+    <limit upper="0.785398" lower="-0.785398" effort="100" velocity="100"/>
+  </joint>
+
+  <joint name="left_j7" type="revolute">
+    <origin xyz="0.000159 0.001711 -0.079778" rpy="0 0 0"/>
+    <parent link="left_l7"/>
+    <child link="left_l8"/>
+    <axis xyz="-0.0 -0.999957 0.009291"/>
+    <limit upper="1.570796" lower="-1.570796" effort="100" velocity="100"/>
+  </joint>
+
+</robot>

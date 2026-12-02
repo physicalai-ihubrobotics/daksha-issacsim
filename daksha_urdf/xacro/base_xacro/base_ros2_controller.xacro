@@ -1,0 +1,159 @@
+<?xml version="1.0" ?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ================================================================ -->
+  <!--  ROS2 Control — Daksha Mobile Base                               -->
+  <!--  Drive wheels   : velocity command interface                      -->
+  <!--  Emergency brake: position command interface                      -->
+  <!-- ================================================================ -->
+
+  <xacro:arg name="base" default="false"/>
+  <xacro:arg name="base_can_interface" default="vcan0"/>  <!-- never can0/can1: arm buses -->
+
+  <!-- Real wheel drive (base:=true). Parameter values from
+       Navigation/base_ws/src/description/urdf/base_wheel.xacro: keep in step. -->
+  <xacro:if value="$(arg base)">
+    <ros2_control name="daksha_base_system" type="system" is_async="true" rw_rate="50">
+      <hardware>
+        <plugin>hardware/DraxHardware</plugin>
+
+        <param name="motor_driver">auto</param>
+        <param name="can_interface">$(arg base_can_interface)</param>
+        <param name="can_backend">socketcan</param>
+        <param name="left_node_id">1</param>
+        <param name="right_node_id">1</param>
+        <param name="left_channel">1</param>
+        <param name="right_channel">2</param>
+        <param name="invert_left">false</param>
+        <param name="invert_right">true</param>
+        <param name="nmt_start">true</param>
+        <param name="fix_din3">false</param>
+        <param name="mode">3</param>
+        <param name="timeout_sec">0.35</param>
+        <param name="retries">3</param>
+        <param name="feedback_resolution">4096</param>
+        <param name="precise_speed_command">true</param>
+        <param name="keep_enabled">false</param>
+
+        <param name="l2d_left_node_id">16</param>
+        <param name="l2d_right_node_id">17</param>
+        <param name="l2d_ticks_per_revolution">4096</param>
+        <param name="l2d_invert_left">true</param>
+        <param name="l2d_invert_right">false</param>
+        <param name="l2d_invert_odometry_left">true</param>
+        <param name="l2d_invert_odometry_right">false</param>
+        <param name="l2d_fix_din3">true</param>
+        <param name="l2d_mode">3</param>
+        <param name="l2d_feedback_resolution">4096</param>
+
+        <param name="wheel_circumference">0.53407</param>
+        <param name="wheel_distance">0.328</param>
+        <param name="ticks_per_revolution">16384</param>
+
+        <param name="max_linear_velocity">2.0</param>
+        <param name="max_angular_velocity">1.0</param>
+        <param name="max_rpm">260</param>
+        <param name="motor_command_timeout">0.5</param>
+        <param name="ramp_enabled">true</param>
+        <param name="accel_rpm_per_sec">100.0</param>
+        <param name="decel_rpm_per_sec">150.0</param>
+
+        <param name="swap_odometry_wheels">false</param>
+        <param name="invert_odometry_left">false</param>
+        <param name="invert_odometry_right">true</param>
+        <param name="invert_odometry_linear">false</param>
+        <param name="invert_odometry_angular">false</param>
+        <param name="swap_angular_linear_odometry">false</param>
+        <param name="swap_cmd_vel_wheels">false</param>
+        <param name="invert_cmd_vel_angular">false</param>
+        <param name="invert_cmd_vel_linear">false</param>
+        <param name="swap_angular_linear_cmd_vel">false</param>
+
+        <param name="balance_enabled">false</param>
+        <param name="balance_kp">0.004</param>
+        <param name="max_correction_rpm">40</param>
+        <param name="safe_balance_ratio">0.30</param>
+
+        <param name="use_imu_yaw">false</param>
+        <param name="imu_topic">/bno055/imu</param>
+        <param name="imu_yaw_timeout">0.30</param>
+        <param name="use_imu_gyro_extrapolation">true</param>
+        <param name="max_imu_extrapolation">0.12</param>
+        <param name="invert_imu_yaw">false</param>
+
+        <param name="emergency_stop_topic">/emergency_stop</param>
+        <param name="diagnostics_period_sec">1.0</param>
+        <param name="diagnostic_temperature_index">0</param>
+        <param name="diagnostic_temperature_subindex">0</param>
+        <param name="diagnostic_temperature_scale">1.0</param>
+        <param name="diagnostic_voltage_index">0</param>
+        <param name="diagnostic_voltage_subindex">0</param>
+        <param name="diagnostic_voltage_scale">1.0</param>
+      </hardware>
+
+      <!-- Order matters: DraxHardware takes the first joint as left, the second as right -->
+      <joint name="Left_wheel_joint">
+        <command_interface name="velocity"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+      </joint>
+      <joint name="Right_wheel_joint">
+        <command_interface name="velocity"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+      </joint>
+    </ros2_control>
+
+    <!-- Brake stays simulated: DraxHardware accepts exactly two joints -->
+    <ros2_control name="daksha_brake_system" type="system">
+      <hardware>
+        <plugin>mock_components/GenericSystem</plugin>
+      </hardware>
+      <joint name="emergancy_brake_joint">
+        <command_interface name="position">
+          <param name="min">0.0</param>
+          <param name="max">0.01</param>
+        </command_interface>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+      </joint>
+    </ros2_control>
+  </xacro:if>
+
+  <!-- Default: simulated base -->
+  <xacro:unless value="$(arg base)">
+    <ros2_control name="daksha_base_system" type="system">
+
+      <hardware>
+        <!-- Swap plugin for real hardware driver (e.g. your MCU bridge) -->
+        <plugin>mock_components/GenericSystem</plugin>
+      </hardware>
+
+      <!-- ── Drive wheels ─────────────────────────────────────────── -->
+      <joint name="Right_wheel_joint">
+        <command_interface name="velocity"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+      </joint>
+
+      <joint name="Left_wheel_joint">
+        <command_interface name="velocity"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+      </joint>
+
+      <!-- ── Emergency brake ──────────────────────────────────────── -->
+      <joint name="emergancy_brake_joint">
+        <command_interface name="position">
+          <param name="min">0.0</param>
+          <param name="max">0.01</param>
+        </command_interface>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+      </joint>
+
+
+    </ros2_control>
+  </xacro:unless>
+
+</robot>

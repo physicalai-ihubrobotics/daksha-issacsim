@@ -1,0 +1,28 @@
+# Link masses (kg) extracted from robot.urdf
+# Source: daksha_description_full_body/urdf/robot.urdf
+
+left_arm:
+  left_l1: 1.05
+  left_l2: 1.091
+  left_l3: 0.25
+  left_l4: 1.103
+  left_l5: 0.577
+  left_l6: 0.402
+  left_l7: 0.542
+  left_l8: 0.524
+  left_gripper_mount: 0.25
+  left_left_finger: 0.03
+  left_right_finger: 0.03
+
+right_arm:
+  right_l1: 1.05
+  right_l2: 1.091
+  right_l3: 0.25
+  right_l4: 1.103
+  right_l5: 0.577
+  right_l6: 0.402
+  right_l7: 0.542
+  right_l8: 0.524
+  right_gripper_mount: 0.25
+  right_left_finger: 0.03
+  right_right_finger: 0.03

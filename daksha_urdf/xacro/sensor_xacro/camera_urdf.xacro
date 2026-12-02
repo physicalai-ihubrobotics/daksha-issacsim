@@ -1,0 +1,80 @@
+<?xml version="1.0" ?>
+<robot name="daksha_final_urdf" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ==================== CAMERA LINKS ==================== -->
+
+  <!-- d455_chest_cam = bottom screw mount frame for the chest D455; visual comes from d455_chest_camera.xacro -->
+  <link name="d455_chest_cam">
+    <inertial>
+      <origin xyz="-0.024622356216316695 -0.003144238118118684 -0.009250406971482073" rpy="0 -0.8587 0"/>
+      <mass value="1.3163534835195791"/>
+      <inertia ixx="0.003049" iyy="0.000257" izz="0.003057" ixy="-0.0" iyz="0.0" ixz="3.1e-05"/>
+    </inertial>
+  </link>
+
+  <!-- GRIPPER CAMS -->
+  <link name="left_gripper_cam">
+    <inertial>
+      <origin xyz="-0.011315365793638031 -4.213539136621591e-05 -0.0007778016794142157" rpy="0 -2.35619 0"/>
+      <mass value="0.3041318832628335"/>
+      <inertia ixx="6.8e-05" iyy="5.6e-05" izz="7.3e-05" ixy="0.0" iyz="0.0" ixz="1.4e-05"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.5849083824653614 -0.2850982965187577 0.4677529173042261" rpy="-0.0739808590134516 -2.3575595401525238 0.0522887196933324"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/sensor_meshes/left_gripper_cam.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="black"/>
+    </visual>
+    <collision>
+      <origin xyz="0.5849083824653614 -0.2850982965187577 0.4677529173042261" rpy="-0.0739808590134516 -2.3575595401525238 0.0522887196933324"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/sensor_meshes/left_gripper_cam.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="right_gripper_cam">
+    <inertial>
+      <origin xyz="-0.011315365794078415 4.154615223728175e-05 -0.0007778016794415627" rpy="0 -2.35619 0"/>
+      <mass value="0.3041318832630881"/>
+      <inertia ixx="6.8e-05" iyy="5.6e-05" izz="7.3e-05" ixy="-0.0" iyz="-0.0" ixz="1.4e-05"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.5849083824653614 0.2846002965187577 0.4677529173042261" rpy="0.0739808590134516 -2.3575595401525238 -0.0522887196933324"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/sensor_meshes/right_gripper_cam.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="black"/>
+    </visual>
+    <collision>
+      <origin xyz="0.5849083824653614 0.2846002965187577 0.4677529173042261" rpy="0.0739808590134516 -2.3575595401525238 -0.0522887196933324"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/sensor_meshes/right_gripper_cam.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- ==================== D455 CHEST CAMERA JOINT ==================== -->
+
+  <joint name="d455_chest_cam_joint" type="fixed">
+    <origin xyz="0.11 0.003269 1.034992" rpy="0 0.8587 0"/>
+    <parent link="body"/>
+    <child link="d455_chest_cam"/>
+  </joint>
+
+  <!-- ==================== GRIPPER CAMERA JOINTS ==================== -->
+
+  <joint name="left_gripper_cam_j" type="fixed">
+    <origin xyz="0.089176 -0.006 -0.081857" rpy="0 2.35619 0"/>
+    <parent link="left_l8"/>
+    <child link="left_gripper_cam"/>
+  </joint>
+
+  <joint name="right_gripper_cam_j" type="fixed">
+    <origin xyz="0.089176 0.006 -0.081857" rpy="0 2.35619 0"/>
+    <parent link="right_l8"/>
+    <child link="right_gripper_cam"/>
+  </joint>
+
+</robot>

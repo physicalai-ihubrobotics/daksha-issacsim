@@ -1,0 +1,30 @@
+cameras:
+
+  d455_chest:
+    joint: d455_chest_cam_joint
+    parent: body
+    child: d455_chest_cam
+    xyz: [0.138958, 0.003269, 1.034992]
+    rpy: [0, 0.8587, 0]
+    note: Intel RealSense D455 chest camera — replaces ZED at same mount position
+
+  d455_chest_base:
+    joint: d455_chest_joint
+    parent: d455_chest_cam
+    child: d455_chest_bottom_screw_frame
+    xyz: [0, 0, 0]
+    rpy: [0, 0, 0]
+
+  left_gripper_cam:
+    joint: left_gripper_cam_j
+    parent: left_l8
+    child: left_gripper_cam
+    xyz: [0.089176, -0.006, -0.081857]
+    rpy: [0, 2.35619, 0]
+
+  right_gripper_cam:
+    joint: right_gripper_cam_j
+    parent: right_l8
+    child: right_gripper_cam
+    xyz: [0.089176, 0.006, -0.081857]
+    rpy: [0, 2.35619, 0]

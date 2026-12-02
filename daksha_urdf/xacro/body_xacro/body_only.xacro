@@ -1,0 +1,11 @@
+<?xml version="1.0" ?>
+<robot name="daksha_body_only" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:include filename="$(find daksha_urdf)/xacro/main_xacro/materials.xacro" />
+
+  <!-- dummy root so body_joint (parent: base_link) resolves -->
+  <link name="base_link"/>
+
+  <xacro:include filename="$(find daksha_urdf)/xacro/body_xacro/body_urdf.xacro" />
+
+</robot>

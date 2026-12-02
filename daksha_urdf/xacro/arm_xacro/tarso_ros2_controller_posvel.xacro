@@ -1,0 +1,233 @@
+<?xml version="1.0" ?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- POS_VEL VARIANT of tarso_ros2_controller.xacro: all motors 1-8 (arm joints 1-7 +
+       gripper) run Damiao POS_VEL (motor's own position loop, kp/kd unused, no torque input;
+       the gripper closes with full motor force). Selected by daksha_ros2.xacro
+       control_mode:=posvel; used by arm_bringup/launch/arm_bringup_posvel.launch.py. -->
+
+  <!-- ================================================================ -->
+  <!--  ROS2 Control — Daksha Torso (Arms + Grippers)                   -->
+  <!--  Right arm  : 7-DOF + gripper — arm_hardware/ArmHardwareInterface -->
+  <!--  Left arm   : 7-DOF + gripper — arm_hardware/ArmHardwareInterface -->
+  <!--  Both arms use MIT control mode over CAN                          -->
+  <!-- ================================================================ -->
+
+  <!-- ── Right Arm System ─────────────────────────────────────────── -->
+  <ros2_control name="RightArmSystem" type="system">
+
+    <hardware>
+      <plugin>arm_hardware/ArmHardwareInterface</plugin>
+      <param name="can_interface">can0</param>
+      <param name="motor_ids">1,2,3,4,5,6,7,8</param>
+      <!-- gravity calibration gains; soft default was kp 0.05 / kd 0.01 on all motors -->
+      <param name="kp">0.05,0.05,0.05,0.05,0.05,0.05,0.05,0.05</param>
+      <param name="kd">0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01</param>
+      <param name="direction">1,1,1,1,1,-1,1,-1</param>
+      <param name="control_modes">posvel,posvel,posvel,posvel,posvel,posvel,posvel,posvel</param>
+      <!-- Motor brand per motor (same order): dm = Damiao, rs = RobStride.
+           RobStride motors also need rs_models (rs-00 .. rs-06 per motor, "-" for dm);
+           rs_host_id (default 253) and rs_posvel_speed_limit (rad/s, default 2.0) are optional.
+           p_max / v_max / t_max apply to dm motors only (rs scaling comes from the model).
+           Example with joints 3 and 4 on RobStride RS03:
+             <param name="motor_types">dm,dm,rs,rs,dm,dm,dm,dm</param>
+             <param name="rs_models">-,-,rs-03,rs-03,-,-,-,-</param>  -->
+      <param name="motor_types">dm,dm,dm,dm,dm,dm,dm,dm</param>
+      <!-- per-motor limits from motor config scan -->
+      <!-- ID 1: DM8009  ID 2: DM8009  ID 3: DM4340  ID 4: DM4340  ID 5: DM4310  ID 6: DM4310  ID 7: DM4310  ID 8: DM4310 -->
+      <param name="p_max">12.5,12.5,12.5,12.5,12.5,12.5,12.5,12.5</param>
+      <param name="v_max">45.0,45.0,10.0,10.0,30.0,30.0,30.0,30.0</param>
+      <param name="t_max">54.0,54.0,28.0,28.0,10.0,10.0,10.0,10.0</param>
+    </hardware>
+
+    <joint name="right_j1">
+      <param name="type">revolute</param>
+      <command_interface name="position"/>
+      <command_interface name="velocity"/>
+      <command_interface name="effort"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+
+    <joint name="right_j2">
+      <param name="type">revolute</param>
+      <command_interface name="position"/>
+      <command_interface name="velocity"/>
+      <command_interface name="effort"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+
+    <joint name="right_j3">
+      <param name="type">revolute</param>
+      <command_interface name="position"/>
+      <command_interface name="velocity"/>
+      <command_interface name="effort"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+
+    <joint name="right_j4">
+      <param name="type">revolute</param>
+      <command_interface name="position"/>
+      <command_interface name="velocity"/>
+      <command_interface name="effort"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+
+    <joint name="right_j5">
+      <param name="type">revolute</param>
+      <command_interface name="position"/>
+      <command_interface name="velocity"/>
+      <command_interface name="effort"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+
+    <joint name="right_j6">
+      <param name="type">revolute</param>
+      <command_interface name="position"/>
+      <command_interface name="velocity"/>
+      <command_interface name="effort"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+
+    <joint name="right_j7">
+      <param name="type">revolute</param>
+      <command_interface name="position"/>
+      <command_interface name="velocity"/>
+      <command_interface name="effort"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+
+    <joint name="right_right_finger_j">
+      <param name="type">prismatic</param>
+      <command_interface name="position"/>
+      <command_interface name="velocity"/>
+      <command_interface name="effort"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+
+  </ros2_control>
+
+  <!-- ── Left Arm System ──────────────────────────────────────────── -->
+  <ros2_control name="LeftArmSystem" type="system">
+
+    <hardware>
+      <plugin>arm_hardware/ArmHardwareInterface</plugin>
+      <param name="can_interface">can1</param>
+      <param name="motor_ids">1,2,3,4,5,6,7,8</param>
+      <!-- gravity calibration gains; soft default was kp 0.05 / kd 0.01 on all motors -->
+      <param name="kp">0.05,0.05,0.05,0.05,0.05,0.05,0.05,0.05</param>
+      <param name="kd">0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01</param>
+      <param name="direction">-1,-1,1,1,1,1,-1,-1</param>
+      <param name="control_modes">posvel,posvel,posvel,posvel,posvel,posvel,posvel,posvel</param>
+      <!-- Motor brand per motor (same order): dm = Damiao, rs = RobStride.
+           RobStride motors also need rs_models (rs-00 .. rs-06 per motor, "-" for dm);
+           rs_host_id (default 253) and rs_posvel_speed_limit (rad/s, default 2.0) are optional.
+           p_max / v_max / t_max apply to dm motors only (rs scaling comes from the model).
+           Example with joints 3 and 4 on RobStride RS03:
+             <param name="motor_types">dm,dm,rs,rs,dm,dm,dm,dm</param>
+             <param name="rs_models">-,-,rs-03,rs-03,-,-,-,-</param>  -->
+      <param name="motor_types">dm,dm,dm,dm,dm,dm,dm,dm</param>
+      <!-- per-motor limits from motor config scan -->
+      <!-- ID 1: DM8009  ID 2: DM8009  ID 3: DM4340  ID 4: DM4340  ID 5: DM4310  ID 6: DM4310  ID 7: DM4310  ID 8: DM4310 -->
+      <param name="p_max">12.5,12.5,12.5,12.5,12.5,12.5,12.5,12.5</param>
+      <param name="v_max">45.0,45.0,10.0,10.0,30.0,30.0,30.0,30.0</param>
+      <param name="t_max">54.0,54.0,28.0,28.0,10.0,10.0,10.0,10.0</param>
+    </hardware>
+
+    <joint name="left_j1">
+      <param name="type">revolute</param>
+      <command_interface name="position"/>
+      <command_interface name="velocity"/>
+      <command_interface name="effort"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+
+    <joint name="left_j2">
+      <param name="type">revolute</param>
+      <command_interface name="position"/>
+      <command_interface name="velocity"/>
+      <command_interface name="effort"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+
+    <joint name="left_j3">
+      <param name="type">revolute</param>
+      <command_interface name="position"/>
+      <command_interface name="velocity"/>
+      <command_interface name="effort"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+
+    <joint name="left_j4">
+      <param name="type">revolute</param>
+      <command_interface name="position"/>
+      <command_interface name="velocity"/>
+      <command_interface name="effort"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+
+    <joint name="left_j5">
+      <param name="type">revolute</param>
+      <command_interface name="position"/>
+      <command_interface name="velocity"/>
+      <command_interface name="effort"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+
+    <joint name="left_j6">
+      <param name="type">revolute</param>
+      <command_interface name="position"/>
+      <command_interface name="velocity"/>
+      <command_interface name="effort"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+
+    <joint name="left_j7">
+      <param name="type">revolute</param>
+      <command_interface name="position"/>
+      <command_interface name="velocity"/>
+      <command_interface name="effort"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+
+    <joint name="left_left_finger_j">
+      <param name="type">prismatic</param>
+      <command_interface name="position"/>
+      <command_interface name="velocity"/>
+      <command_interface name="effort"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+
+  </ros2_control>
+
+</robot>

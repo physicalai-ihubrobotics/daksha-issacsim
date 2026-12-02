@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<robot name="d455_chest_test" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:include filename="$(find daksha_urdf)/xacro/sensor_xacro/d455_chest_camera.xacro"/>
+
+  <link name="world"/>
+
+  <link name="d455_chest_cam"/>
+
+  <joint name="world_to_d455_chest_cam" type="fixed">
+    <parent link="world"/>
+    <child  link="d455_chest_cam"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+</robot>

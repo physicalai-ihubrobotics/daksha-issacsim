@@ -1,0 +1,22 @@
+<?xml version="1.0" ?>
+<robot name="daksha_torso" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Standalone torso URDF — upper body only (no base/wheels).
+       base_link is a virtual root so body_joint resolves;
+       body is the first physical link. -->
+
+  <xacro:include filename="$(find daksha_urdf)/xacro/main_xacro/materials.xacro" />
+
+  <!-- Virtual root required by body_joint -->
+  <link name="base_link"/>
+
+  <xacro:include filename="$(find daksha_urdf)/xacro/body_xacro/body_urdf.xacro" />
+  <xacro:include filename="$(find daksha_urdf)/xacro/head_xacro/head_urdf.xacro" />
+  <xacro:include filename="$(find daksha_urdf)/xacro/arm_xacro/arm_urdf.xacro" />
+  <xacro:include filename="$(find daksha_urdf)/xacro/gripper_xacro/gripper_urdf.xacro" />
+  <xacro:include filename="$(find daksha_urdf)/xacro/sensor_xacro/camera_urdf.xacro" />
+  <xacro:include filename="$(find daksha_urdf)/xacro/sensor_xacro/gripper_cam_d405.xacro" />
+  <xacro:include filename="$(find daksha_urdf)/xacro/sensor_xacro/d455_chest_camera.xacro" />
+  <xacro:include filename="$(find daksha_urdf)/xacro/arm_xacro/tarso_ros2_controller.xacro" />
+
+</robot>

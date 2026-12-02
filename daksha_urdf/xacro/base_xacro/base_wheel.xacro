@@ -1,0 +1,564 @@
+<?xml version="1.0" ?>
+<robot name="daksha_base_urdf" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- =========================================================== -->
+  <!--  BASE FOOTPRINT                                               -->
+  <!-- =========================================================== -->
+  <link name="base_footprint"/>
+
+  <joint name="base_footprint_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 0.0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- =========================================================== -->
+  <!--  BASE LINK                                                    -->
+  <!-- =========================================================== -->
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.0107350011867296 0.00011054510225593693 0.09404655378980879" rpy="0 0 0"/>
+      <mass value="43.756224762835394"/>
+      <inertia ixx="0.872538" iyy="0.986873" izz="1.595173" ixy="-0.000535" iyz="0.000131" ixz="-0.017084"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/base_meshes/base_link.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/base_meshes/base_link.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- =========================================================== -->
+  <!--  RIGHT AND LEFT WHEELS                                        -->
+  <!-- =========================================================== -->
+
+  <link name="right_wheel">
+    <inertial>
+      <origin xyz="-7.917584099110739e-06 -0.00283961292255454 -1.9501937986582396e-06" rpy="0 0 0"/>
+      <mass value="6.246795059482748"/>
+      <inertia ixx="0.012281" iyy="0.021613" izz="0.012281" ixy="3e-06" iyz="-0.0" ixz="-0.0"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.003702 0.164 -0.041989" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/base_meshes/right_wheel.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="0.003702 0.164 -0.041989" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/base_meshes/right_wheel.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="left_wheel">
+    <inertial>
+      <origin xyz="-7.931634830721929e-06 0.00283962144652002 2.8236195524500296e-06" rpy="0 0 0"/>
+      <mass value="6.246795008057216"/>
+      <inertia ixx="0.012281" iyy="0.021613" izz="0.01228" ixy="-3e-06" iyz="0.0" ixz="0.0"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.004619 -0.164 -0.042041" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/base_meshes/left_wheel.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="0.004619 -0.164 -0.042041" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/base_meshes/left_wheel.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- =========================================================== -->
+  <!--  CASTER WHEEL BASES  (FR / FL / BR / BL)                     -->
+  <!-- =========================================================== -->
+
+  <!-- Front-Right Caster Base -->
+  <link name="FR_C_base">
+    <inertial>
+      <origin xyz="-4.432383562957831e-08 0.0010000019732491622 -0.0030953238448750767" rpy="0 0 0"/>
+      <mass value="0.19164913478756332"/>
+      <inertia ixx="0.000124" iyy="6.4e-05" izz="0.000186" ixy="0.0" iyz="-0.0" ixz="0.0"/>
+    </inertial>
+    <visual>
+      <origin xyz="-0.150282 0.09165 -0.05425" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/base_meshes/FR_C_base.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="silver"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.150282 0.09165 -0.05425" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/base_meshes/FR_C_base.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Front-Left Caster Base -->
+  <link name="FL_C_base">
+    <inertial>
+      <origin xyz="-4.2546161371781466e-08 -0.002000001973249635 -0.00309532384502461" rpy="0 0 0"/>
+      <mass value="0.19164913478756332"/>
+      <inertia ixx="0.000124" iyy="6.4e-05" izz="0.000186" ixy="0.0" iyz="0.0" ixz="-0.0"/>
+    </inertial>
+    <visual>
+      <origin xyz="-0.150282 -0.09165 -0.05425" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/base_meshes/FL_C_base.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="silver"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.150282 -0.09165 -0.05425" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/base_meshes/FL_C_base.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Back-Right Caster Base -->
+  <link name="BR_C_base">
+    <inertial>
+      <origin xyz="-0.002000042546162789 -1.9732483425016767e-09 -0.0030953238441987357" rpy="0 0 0"/>
+      <mass value="0.19164913478756332"/>
+      <inertia ixx="0.000124" iyy="6.4e-05" izz="0.000186" ixy="0.0" iyz="0.0" ixz="-0.0"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.136018 0.09985 -0.05425" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/base_meshes/BR_C_base.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="silver"/>
+    </visual>
+    <collision>
+      <origin xyz="0.136018 0.09985 -0.05425" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/base_meshes/BR_C_base.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Back-Left Caster Base -->
+  <link name="BL_C_base">
+    <inertial>
+      <origin xyz="-0.0020000425461625393 -1.9732491335355817e-09 -0.003095323844198812" rpy="0 0 0"/>
+      <mass value="0.19164913478756332"/>
+      <inertia ixx="0.000124" iyy="6.4e-05" izz="0.000186" ixy="0.0" iyz="0.0" ixz="-0.0"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.136018 -0.09985 -0.05425" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/base_meshes/BL_C_base.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="silver"/>
+    </visual>
+    <collision>
+      <origin xyz="0.136018 -0.09985 -0.05425" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/base_meshes/BL_C_base.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- =========================================================== -->
+  <!--  CASTER MID LINKS  (FR / FL / BR / BL)                       -->
+  <!-- =========================================================== -->
+
+  <!-- Front-Right Caster Mid -->
+  <link name="FR_C_mid">
+    <inertial>
+      <origin xyz="0.00876171262888456 0.00035727488471268276 -0.027681237753669652" rpy="0 0 0"/>
+      <mass value="0.2760423846267576"/>
+      <inertia ixx="0.000204" iyy="0.000189" izz="0.000196" ixy="-2e-06" iyz="3e-06" ixz="4.2e-05"/>
+    </inertial>
+    <visual>
+      <origin xyz="-0.150282 0.09065 -0.0422" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/base_meshes/FR_C_mid.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="silver"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.150282 0.09065 -0.0422" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/base_meshes/FR_C_mid.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Front-Left Caster Mid -->
+  <link name="FL_C_mid">
+    <inertial>
+      <origin xyz="0.008761712628883395 0.000357274884712655 -0.027681237753819504" rpy="0 0 0"/>
+      <mass value="0.27604238462675806"/>
+      <inertia ixx="0.000204" iyy="0.000189" izz="0.000196" ixy="-2e-06" iyz="3e-06" ixz="4.2e-05"/>
+    </inertial>
+    <visual>
+      <origin xyz="-0.150282 -0.08965 -0.0422" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/base_meshes/FL_C_mid.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="silver"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.150282 -0.08965 -0.0422" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/base_meshes/FL_C_mid.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Back-Right Caster Mid -->
+  <link name="BR_C_mid">
+    <inertial>
+      <origin xyz="-0.008761799498882283 -0.00035727488471168356 -0.027681237752993745" rpy="0 0 0"/>
+      <mass value="0.2760423846267594"/>
+      <inertia ixx="0.000204" iyy="0.000189" izz="0.000196" ixy="-2e-06" iyz="-3e-06" ixz="-4.2e-05"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.138018 0.09985 -0.0432" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/base_meshes/BR_C_mid.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="silver"/>
+    </visual>
+    <collision>
+      <origin xyz="0.138018 0.09985 -0.0432" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/base_meshes/BR_C_mid.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Back-Left Caster Mid -->
+  <link name="BL_C_mid">
+    <inertial>
+      <origin xyz="-0.00876179949888134 -0.00035727488471262725 -0.027681237752993967" rpy="0 0 0"/>
+      <mass value="0.2760423846267603"/>
+      <inertia ixx="0.000204" iyy="0.000189" izz="0.000196" ixy="-2e-06" iyz="-3e-06" ixz="-4.2e-05"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.138018 -0.09985 -0.0422" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/base_meshes/BL_C_mid.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="silver"/>
+    </visual>
+    <collision>
+      <origin xyz="0.138018 -0.09985 -0.0422" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/base_meshes/BL_C_mid.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- =========================================================== -->
+  <!--  CASTER WHEELS  (FR / FL / BR / BL)                          -->
+  <!-- =========================================================== -->
+
+  <!-- Front-Right Caster Wheel -->
+  <link name="FR_C_wheel">
+    <inertial>
+      <origin xyz="2.713665759046524e-07 4.9359866603954083e-05 -3.721926935124076e-07" rpy="0 0 0"/>
+      <mass value="0.714008978018527"/>
+      <inertia ixx="0.000217" iyy="0.000304" izz="0.000216" ixy="0.0" iyz="0.0" ixz="-0.0"/>
+    </inertial>
+    <visual>
+      <origin xyz="-0.176782 0.09065 0.0105" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/base_meshes/FR_C_wheel.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="black"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.176782 0.09065 0.0105" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/base_meshes/FR_C_wheel.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Front-Left Caster Wheel -->
+  <link name="FL_C_wheel">
+    <inertial>
+      <origin xyz="2.713665737674731e-07 4.935986660410674e-05 -3.721928439597705e-07" rpy="0 0 0"/>
+      <mass value="0.7140089780185273"/>
+      <inertia ixx="0.000217" iyy="0.000304" izz="0.000216" ixy="0.0" iyz="0.0" ixz="-0.0"/>
+    </inertial>
+    <visual>
+      <origin xyz="-0.176782 -0.08965 0.0105" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/base_meshes/FL_C_wheel.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="black"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.176782 -0.08965 0.0105" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/base_meshes/FL_C_wheel.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Back-Right Caster Wheel -->
+  <link name="BR_C_wheel">
+    <inertial>
+      <origin xyz="3.28757018996928e-07 5.064055092579567e-05 -3.148015864287007e-07" rpy="0 0 0"/>
+      <mass value="0.7140089780185271"/>
+      <inertia ixx="0.000216" iyy="0.000304" izz="0.000217" ixy="0.0" iyz="0.0" ixz="-0.0"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.164518 0.09985 0.0095" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/base_meshes/BR_C_wheel.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="black"/>
+    </visual>
+    <collision>
+      <origin xyz="0.164518 0.09985 0.0095" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/base_meshes/BR_C_wheel.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Back-Left Caster Wheel -->
+  <link name="BL_C_wheel">
+    <inertial>
+      <origin xyz="2.7136657471116266e-07 4.935986660380143e-05 -3.721920184517058e-07" rpy="0 0 0"/>
+      <mass value="0.714008978018527"/>
+      <inertia ixx="0.000217" iyy="0.000304" izz="0.000216" ixy="0.0" iyz="0.0" ixz="-0.0"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.164518 -0.09985 0.0105" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/base_meshes/BL_C_wheel.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="black"/>
+    </visual>
+    <collision>
+      <origin xyz="0.164518 -0.09985 0.0105" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/base_meshes/BL_C_wheel.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- =========================================================== -->
+  <!--  EMERGENCY BRAKE                                             -->
+  <!-- =========================================================== -->
+
+  <link name="emergancy_brake">
+    <inertial>
+      <origin xyz="0.005232546816721223 -0.0032624882892386135 0.0009612270237834598" rpy="0 0 0"/>
+      <mass value="1.6484382374469786"/>
+      <inertia ixx="0.033118" iyy="0.003978" izz="0.035946" ixy="-0.000137" iyz="-1.9e-05" ixz="7.8e-05"/>
+    </inertial>
+    <visual>
+      <origin xyz="-0.215 0.0 -0.0245" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/base_meshes/emergancy_brake.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.215 0.0 -0.0245" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/base_meshes/emergancy_brake.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- =========================================================== -->
+  <!--  LIDAR                                                        -->
+  <!-- =========================================================== -->
+
+  <link name="lidar">
+    <inertial>
+      <origin xyz="0.003735906600264516 2.033670550526398e-07 0.01670459159910495" rpy="0 0 0"/>
+      <mass value="1.246126218457082"/>
+      <inertia ixx="0.000593" iyy="0.000591" izz="0.000909" ixy="0.0" iyz="-0.0" ixz="1e-06"/>
+    </inertial>
+    <visual>
+      <origin xyz="-0.170282 -0.0 -0.1414" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/sensor_meshes/lidar.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="silver"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.170282 -0.0 -0.1414" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://daksha_urdf/meshes/sensor_meshes/lidar.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- =========================================================== -->
+  <!--  JOINTS — Right and Left Wheels to base_link                 -->
+  <!-- =========================================================== -->
+
+  <joint name="Right_wheel_joint" type="continuous">
+    <origin xyz="-0.003702 -0.164 0.041989" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="right_wheel"/>
+    <axis xyz="0.0 1.0 0.0"/>
+  </joint>
+
+  <joint name="Left_wheel_joint" type="continuous">
+    <origin xyz="-0.004619 0.164 0.042041" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="left_wheel"/>
+    <axis xyz="0.0 1.0 0.0"/>
+  </joint>
+
+  <!-- =========================================================== -->
+  <!--  JOINTS — Caster Bases to base_link                          -->
+  <!-- =========================================================== -->
+
+  <joint name="FR_C_base_joint" type="fixed">
+    <origin xyz="0.150282 -0.09165 0.05425" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="FR_C_base"/>
+  </joint>
+
+  <joint name="FL_C_base_joint" type="fixed">
+    <origin xyz="0.150282 0.09165 0.05425" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="FL_C_base"/>
+  </joint>
+
+  <joint name="BR_C_base_joint" type="fixed">
+    <origin xyz="-0.136018 -0.09985 0.05425" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="BR_C_base"/>
+  </joint>
+
+  <joint name="BL_C_base_joint" type="fixed">
+    <origin xyz="-0.136018 0.09985 0.05425" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="BL_C_base"/>
+  </joint>
+
+  <!-- =========================================================== -->
+  <!--  JOINTS — Caster Mids to Caster Bases                        -->
+  <!-- =========================================================== -->
+
+  <joint name="FR_C_mid_joint" type="fixed">
+    <origin xyz="0.0 0.001 -0.01205" rpy="0 0 0"/>
+    <parent link="FR_C_base"/>
+    <child link="FR_C_mid"/>
+    <axis xyz="0.0 -0.0 -1.0"/>
+    <dynamics damping="0.1" friction="0.1"/>
+  </joint>
+
+  <joint name="FL_C_mid_joint" type="fixed">
+    <origin xyz="0.0 -0.002 -0.01205" rpy="0 0 0"/>
+    <parent link="FL_C_base"/>
+    <child link="FL_C_mid"/>
+    <axis xyz="-0.0 0.0 -1.0"/>
+    <dynamics damping="0.1" friction="0.1"/>
+  </joint>
+
+  <joint name="BR_C_mid_joint" type="fixed">
+    <origin xyz="-0.002 0.0 -0.01105" rpy="0 0 0"/>
+    <parent link="BR_C_base"/>
+    <child link="BR_C_mid"/>
+    <axis xyz="-0.0 0.0 1.0"/>
+    <dynamics damping="0.1" friction="0.1"/>
+  </joint>
+
+  <joint name="BL_C_mid_joint" type="fixed">
+    <origin xyz="-0.002 0.0 -0.01205" rpy="0 0 0"/>
+    <parent link="BL_C_base"/>
+    <child link="BL_C_mid"/>
+    <axis xyz="0.0 -0.0 -1.0"/>
+    <dynamics damping="0.1" friction="0.1"/>
+  </joint>
+
+  <!-- =========================================================== -->
+  <!--  JOINTS — Caster Wheels to Caster Mids                       -->
+  <!-- =========================================================== -->
+
+  <joint name="FR_C_wheel_joint" type="fixed">
+    <origin xyz="0.0265 0.0 -0.0527" rpy="0 0 0"/>
+    <parent link="FR_C_mid"/>
+    <child link="FR_C_wheel"/>
+    <axis xyz="0.0 1.0 0.0"/>
+    <dynamics damping="0.1" friction="0.1"/>
+  </joint>
+
+  <joint name="FL_C_wheel_joint" type="fixed">
+    <origin xyz="0.0265 0.0 -0.0527" rpy="0 0 0"/>
+    <parent link="FL_C_mid"/>
+    <child link="FL_C_wheel"/>
+    <axis xyz="0.0 1.0 0.0"/>
+    <dynamics damping="0.1" friction="0.1"/>
+  </joint>
+
+  <joint name="BR_C_wheel_joint" type="fixed">
+    <origin xyz="-0.0265 0.0 -0.0527" rpy="0 0 0"/>
+    <parent link="BR_C_mid"/>
+    <child link="BR_C_wheel"/>
+    <axis xyz="-0.0 -1.0 0.0"/>
+    <dynamics damping="0.1" friction="0.1"/>
+  </joint>
+
+  <joint name="BL_C_wheel_joint" type="fixed">
+    <origin xyz="-0.0265 0.0 -0.0527" rpy="0 0 0"/>
+    <parent link="BL_C_mid"/>
+    <child link="BL_C_wheel"/>
+    <axis xyz="-0.0 -1.0 0.0"/>
+    <dynamics damping="0.1" friction="0.1"/>
+  </joint>
+
+  <!-- =========================================================== -->
+  <!--  JOINT — Emergency Brake                                     -->
+  <!-- =========================================================== -->
+
+  <joint name="emergancy_brake_joint" type="prismatic">
+    <origin xyz="0.215 0.0 0.0245" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="emergancy_brake"/>
+    <axis xyz="-1.0 0.0 0.0"/>
+    <limit upper="0.01" lower="0.0" effort="100" velocity="100"/>
+  </joint>
+
+  <!-- =========================================================== -->
+  <!--  JOINT — Lidar                                               -->
+  <!-- =========================================================== -->
+
+  <joint name="lidar_joint" type="fixed">
+    <origin xyz="0.170282 0.0 0.1414" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="lidar"/>
+  </joint>
+
+  <!-- =========================================================== -->
+  <!--  IMU                                                         -->
+  <!-- =========================================================== -->
+
+  <link name="imu_link"/>
+
+  <joint name="imu_joint" type="fixed">
+    <origin xyz="0.03 0.0 0.0" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+  </joint>
+
+
+</robot>
