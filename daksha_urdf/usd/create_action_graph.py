@@ -7,7 +7,7 @@ import omni.graph.core as og
 
 ROBOT_PRIM_PATH = "/daksha_final_urdf"
 GRAPH_PATH = "/ActionGraph"
-TOPIC_NAME = "/joint_command"
+TOPIC_NAME = "joint_states"
 SCRIPT_PATH = (
     os.path.join(os.path.dirname(os.path.abspath(__file__)), "action_graph_script.py")
     if "__file__" in globals()
@@ -56,22 +56,22 @@ def create_daksha_action_graph():
         },
     )
 
-    # Add custom JointNames / PositionCommand attributes on the Script Node
+    # Add custom jointNames / positionCommand attributes on the Script Node
     script_node = og.Controller.node(f"{GRAPH_PATH}/ScriptNode")
     og.Controller.create_attribute(
-        script_node, "JointNames", og.Type(og.BaseDataType.TOKEN, array_depth=1),
+        script_node, "jointNames", og.Type(og.BaseDataType.TOKEN, array_depth=1),
         attr_port=og.AttributePortType.ATTRIBUTE_PORT_TYPE_INPUT,
     )
     og.Controller.create_attribute(
-        script_node, "PositionCommand", og.Type(og.BaseDataType.DOUBLE, array_depth=1),
+        script_node, "positionCommand", og.Type(og.BaseDataType.DOUBLE, array_depth=1),
         attr_port=og.AttributePortType.ATTRIBUTE_PORT_TYPE_INPUT,
     )
     og.Controller.create_attribute(
-        script_node, "JointNames", og.Type(og.BaseDataType.TOKEN, array_depth=1),
+        script_node, "jointNames", og.Type(og.BaseDataType.TOKEN, array_depth=1),
         attr_port=og.AttributePortType.ATTRIBUTE_PORT_TYPE_OUTPUT,
     )
     og.Controller.create_attribute(
-        script_node, "PositionCommand", og.Type(og.BaseDataType.DOUBLE, array_depth=1),
+        script_node, "positionCommand", og.Type(og.BaseDataType.DOUBLE, array_depth=1),
         attr_port=og.AttributePortType.ATTRIBUTE_PORT_TYPE_OUTPUT,
     )
 
@@ -83,11 +83,11 @@ def create_daksha_action_graph():
                 ("OnPlaybackTick.outputs:tick", "ROS2SubscribeJointState.inputs:execIn"),
                 ("ROS2Context.outputs:context", "ROS2SubscribeJointState.inputs:context"),
                 ("ROS2SubscribeJointState.outputs:execOut", "ScriptNode.inputs:execIn"),
-                ("ROS2SubscribeJointState.outputs:jointNames", "ScriptNode.inputs:JointNames"),
-                ("ROS2SubscribeJointState.outputs:positionCommand", "ScriptNode.inputs:PositionCommand"),
+                ("ROS2SubscribeJointState.outputs:jointNames", "ScriptNode.inputs:jointNames"),
+                ("ROS2SubscribeJointState.outputs:positionCommand", "ScriptNode.inputs:positionCommand"),
                 ("ScriptNode.outputs:execOut", "ArticulationController.inputs:execIn"),
-                ("ScriptNode.outputs:JointNames", "ArticulationController.inputs:jointNames"),
-                ("ScriptNode.outputs:PositionCommand", "ArticulationController.inputs:positionCommand"),
+                ("ScriptNode.outputs:jointNames", "ArticulationController.inputs:jointNames"),
+                ("ScriptNode.outputs:positionCommand", "ArticulationController.inputs:positionCommand"),
             ],
         },
     )

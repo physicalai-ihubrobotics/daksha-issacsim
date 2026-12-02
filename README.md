@@ -56,7 +56,7 @@ This Action Graph **connects ROS 2 to Daksha's physics joints in Isaac Sim** so 
 1. **On Playback Tick** — Runs the graph on every simulation frame while **Play** is active.
 2. **ROS2 Context** — Connects Isaac Sim to your ROS 2 network (`Domain Id = 55` / `ROS_DOMAIN_ID`).
 3. **ROS2 Subscribe Joint State** — Subscribes to `joint_states` and extracts the incoming **Joint Names** and **Position Command** arrays.
-4. **Script Node (`gripper_coupler`)** — Skips empty startup messages and automatically mirrors each gripper's paired finger (`right_gripper_left_joint` follows `right_gripper_right_joint`; `left_gripper_right_joint` follows `left_gripper_left_joint`), so ROS 2 controllers only need to command one joint per gripper.
+4. **Script Node (`gripper_coupler`)** — Skips empty startup messages and automatically mirrors each gripper's paired finger (`right_left_finger_j` = `-right_right_finger_j`; `left_right_finger_j` = `-left_left_finger_j`), so ROS 2 controllers only need to command one joint per gripper.
 5. **Articulation Controller** — Applies the final joint targets to Daksha's physics articulation (`/daksha_final_urdf` or `/daksha`).
 
 <p align="center">
@@ -103,6 +103,13 @@ Click a node on the canvas, then edit its settings in the **Property** panel (bo
    ```python
    import omni.graph.core as og
 
+   # (leader_joint, follower_joint, scale) matching daksha_v1.urdf / daksha_v1.usda mimic pairs
+   _GRIPPER_MIRROR_PAIRS = (
+       ("right_right_finger_j", "right_left_finger_j", -1.0),
+       ("left_left_finger_j", "left_right_finger_j", -1.0),
+   )
+
+
    def compute(db):
        try:
            raw_names = db.inputs.jointNames
@@ -113,27 +120,15 @@ Click a node on the canvas, then edit its settings in the **Property** panel (bo
            names = [str(x) for x in raw_names]
            positions = [float(x) for x in raw_pos]
 
-           # Mirror right gripper: right_gripper_left_joint follows right_gripper_right_joint
-           if "right_gripper_right_joint" in names:
-               idx = names.index("right_gripper_right_joint")
-               val = positions[idx]
-               if "right_gripper_left_joint" not in names:
-                   names.append("right_gripper_left_joint")
-                   positions.append(val)
+           for leader, follower, scale in _GRIPPER_MIRROR_PAIRS:
+               if leader not in names:
+                   continue
+               mirrored = scale * positions[names.index(leader)]
+               if follower in names:
+                   positions[names.index(follower)] = mirrored
                else:
-                   l_idx = names.index("right_gripper_left_joint")
-                   positions[l_idx] = val
-
-           # Mirror left gripper: left_gripper_right_joint follows left_gripper_left_joint
-           if "left_gripper_left_joint" in names:
-               idx = names.index("left_gripper_left_joint")
-               val = positions[idx]
-               if "left_gripper_right_joint" not in names:
-                   names.append("left_gripper_right_joint")
-                   positions.append(val)
-               else:
-                   r_idx = names.index("left_gripper_right_joint")
-                   positions[r_idx] = val
+                   names.append(follower)
+                   positions.append(mirrored)
 
            db.outputs.jointNames = names
            db.outputs.positionCommand = positions
@@ -146,7 +141,7 @@ Click a node on the canvas, then edit its settings in the **Property** panel (bo
 
    **What this code does:**
    - **Guards against empty messages:** If no ROS 2 `JointState` has arrived yet (`len(raw_names) == 0`), it returns early without triggering `Articulation Controller`, preventing warnings/errors on startup.
-   - **Mirrors gripper fingers automatically:** When you command `right_gripper_right_joint`, it automatically adds/updates `right_gripper_left_joint` with the same value (and likewise `left_gripper_right_joint` follows `left_gripper_left_joint`), so you only need to publish one joint per gripper.
+   - **Mirrors gripper fingers automatically:** When you command `right_right_finger_j`, it automatically adds/updates `right_left_finger_j` with `-1.0 * position` (and likewise `left_right_finger_j` follows `-left_left_finger_j`), matching the opposing prismatic axes in `daksha_v1.usda`, so you only need to publish one joint per gripper.
    - **Triggers downstream execution:** Sets `db.outputs.execOut = og.ExecutionAttributeState.ENABLED` and passes the updated `jointNames` and `positionCommand` arrays to **Articulation Controller**.
 
 5. **Articulation Controller** (`isaacsim.core.nodes.IsaacArticulationController`)
@@ -185,14 +180,14 @@ Click **File > Save** so your Action Graph is saved with the stage.
 source /opt/ros/humble/setup.bash   # or jazzy
 
 ros2 topic pub --once /joint_states sensor_msgs/msg/JointState "{
-  name: ['right_j1', 'right_j2', 'right_gripper_right_joint'],
+  name: ['right_j1', 'right_j2', 'right_right_finger_j'],
   position: [0.5, -0.5, 0.02]
 }"
 ```
 
 **What you should see:**
 - Daksha's right arm moves (`right_j1` = `0.5 rad`, `right_j2` = `-0.5 rad`).
-- Both right gripper fingers move together (`right_gripper_right_joint` = `0.02 m`, and the Script Node automatically sets `right_gripper_left_joint` = `0.02 m`).
+- Both right gripper fingers move together (`right_right_finger_j` = `0.02 m`, and the Script Node automatically sets `right_left_finger_j` = `-0.02 m`).
 
 ---
 
