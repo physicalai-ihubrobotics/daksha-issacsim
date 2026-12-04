@@ -401,13 +401,13 @@
   <!--  JOINTS — Right and Left Wheels to base_link                 -->
   <!-- =========================================================== -->
   <joint name="Right_wheel_joint" type="continuous">
-    <origin rpy="0 0 0" xyz="-0.003702 -0.164 0.041989"/>
+    <origin rpy="0 0 0" xyz="-0.003702 -0.164 0.042989"/>
     <parent link="base_link"/>
     <child link="right_wheel"/>
     <axis xyz="0.0 1.0 0.0"/>
   </joint>
   <joint name="Left_wheel_joint" type="continuous">
-    <origin rpy="0 0 0" xyz="-0.004619 0.164 0.042041"/>
+    <origin rpy="0 0 0" xyz="-0.004619 0.164 0.043041"/>
     <parent link="base_link"/>
     <child link="left_wheel"/>
     <axis xyz="0.0 1.0 0.0"/>
@@ -426,7 +426,7 @@
     <child link="FL_C_base"/>
   </joint>
   <joint name="BR_C_base_joint" type="fixed">
-    <origin rpy="0 0 0" xyz="-0.136018 -0.09985 0.05425"/>
+    <origin rpy="0 0 0" xyz="-0.136018 -0.09985 0.05325"/>
     <parent link="base_link"/>
     <child link="BR_C_base"/>
   </joint>

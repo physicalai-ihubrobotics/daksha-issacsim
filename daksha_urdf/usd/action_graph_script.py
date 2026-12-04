@@ -1,14 +1,7 @@
 import omni.graph.core as og
 
-# (leader_joint, follower_joint, scale) matching daksha_v1.urdf / daksha_v1.usda mimic pairs
-_GRIPPER_MIRROR_PAIRS = (
-    ("right_right_finger_j", "right_left_finger_j", -1.0),
-    ("left_left_finger_j", "left_right_finger_j", -1.0),
-)
-
 
 def compute(db):
-    """Forward incoming JointState commands and mirror paired gripper finger joints."""
     try:
         raw_names = db.inputs.jointNames
         raw_pos = db.inputs.positionCommand
@@ -18,15 +11,27 @@ def compute(db):
         names = [str(x) for x in raw_names]
         positions = [float(x) for x in raw_pos]
 
-        for leader, follower, scale in _GRIPPER_MIRROR_PAIRS:
-            if leader not in names:
-                continue
-            mirrored = scale * positions[names.index(leader)]
-            if follower in names:
-                positions[names.index(follower)] = mirrored
+        # Mirror right gripper: right_gripper_left_joint follows right_gripper_right_joint
+        if "right_gripper_right_joint" in names:
+            idx = names.index("right_gripper_right_joint")
+            val = positions[idx]
+            if "right_gripper_left_joint" not in names:
+                names.append("right_gripper_left_joint")
+                positions.append(val)
             else:
-                names.append(follower)
-                positions.append(mirrored)
+                l_idx = names.index("right_gripper_left_joint")
+                positions[l_idx] = val
+
+        # Mirror left gripper: left_gripper_right_joint follows left_gripper_left_joint
+        if "left_gripper_left_joint" in names:
+            idx = names.index("left_gripper_left_joint")
+            val = positions[idx]
+            if "left_gripper_right_joint" not in names:
+                names.append("left_gripper_right_joint")
+                positions.append(val)
+            else:
+                r_idx = names.index("left_gripper_right_joint")
+                positions[r_idx] = val
 
         db.outputs.jointNames = names
         db.outputs.positionCommand = positions

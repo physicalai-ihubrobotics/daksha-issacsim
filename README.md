@@ -4,23 +4,21 @@
 ![OpenUSD](https://img.shields.io/badge/OpenUSD-1.0-0066CC?style=flat-square)
 ![ROS 2](https://img.shields.io/badge/ROS%202-Humble%20%7C%20Jazzy-22314E?style=flat-square&logo=ros)
 
+
 <p align="center">
   <img src="daksha_urdf/usd/images/wmremove-transformed.png" alt="Daksha Robot in Isaac Sim" width="760"/>
 </p>
 
 ---
 
-## 1. Repository & USD Files Overview
+## 1. What Is in This Folder
 
-The primary Isaac Sim scene and bridge assets live inside [`daksha_urdf/usd/`](daksha_urdf/usd/) (see also the standalone guide at [`daksha_urdf/usd/README.md`](daksha_urdf/usd/README.md)):
-
-| File / Directory | What It Does |
+| File | What It Does |
 | :--- | :--- |
-| [`daksha_urdf/usd/daksha_v1.usda`](daksha_urdf/usd/daksha_v1.usda) | The main robot USD file. Open this in Isaac Sim. |
-| [`daksha_urdf/usd/meshes.usda`](daksha_urdf/usd/meshes.usda) | All 3D visual and collision meshes used by `daksha_v1.usda`. |
-| [`daksha_urdf/usd/action_graph_script.py`](daksha_urdf/usd/action_graph_script.py) | Python script used by the **Script Node** inside the Action Graph to pass joint commands and mirror the gripper fingers. |
-| [`daksha_urdf/usd/create_action_graph.py`](daksha_urdf/usd/create_action_graph.py) | Optional Isaac Sim Script Editor helper to generate the `/ActionGraph` nodes and connections programmatically. |
-| [`daksha_urdf/urdf/`](daksha_urdf/urdf/), [`xacro/`](daksha_urdf/xacro/), [`meshes/`](daksha_urdf/meshes/), [`launch/`](daksha_urdf/launch/), [`config/`](daksha_urdf/config/) | Full `daksha_urdf` ROS 2 description package (`v1` & `v2` models, RViz configs, and launch files). |
+| [`daksha_v1.usda`](daksha_urdf/usd/daksha_v1.usda) | The main robot file. Open this in Isaac Sim. |
+| [`meshes.usda`](daksha_urdf/usd/meshes.usda) | All 3D visual and collision meshes used by `daksha_v1.usda`. |
+| [`action_graph_script.py`](daksha_urdf/usd/action_graph_script.py) | Python script used by the **Script Node** inside the Action Graph to pass joint commands and mirror the gripper fingers. |
+| [`create_action_graph.py`](daksha_urdf/usd/create_action_graph.py) | Script Editor helper to automatically create the combined Action Graph (arms/grippers + differential-drive navigation) at `/daksha_final_urdf/ActionGraph`. |
 
 > **Important:** Keep `daksha_v1.usda` and `meshes.usda` in the **same folder** (`daksha_urdf/usd/`) so Isaac Sim can find all robot meshes.
 
@@ -54,9 +52,9 @@ The primary Isaac Sim scene and bridge assets live inside [`daksha_urdf/usd/`](d
 This Action Graph **connects ROS 2 to Daksha's physics joints in Isaac Sim** so that any ROS 2 node (MoveIt, teleoperation, or `ros2 topic pub`) publishing `sensor_msgs/msg/JointState` messages on `joint_states` moves the simulated robot in real time:
 
 1. **On Playback Tick** — Runs the graph on every simulation frame while **Play** is active.
-2. **ROS2 Context** — Connects Isaac Sim to your ROS 2 network (`Domain Id = 55` / `ROS_DOMAIN_ID`).
+2. **ROS2 Context** — Connects Isaac Sim to your ROS 2 network (`Domain Id = 22` / `ROS_DOMAIN_ID`).
 3. **ROS2 Subscribe Joint State** — Subscribes to `joint_states` and extracts the incoming **Joint Names** and **Position Command** arrays.
-4. **Script Node (`gripper_coupler`)** — Skips empty startup messages and automatically mirrors each gripper's paired finger (`right_left_finger_j` = `-right_right_finger_j`; `left_right_finger_j` = `-left_left_finger_j`), so ROS 2 controllers only need to command one joint per gripper.
+4. **Script Node (`gripper_coupler`)** — Skips empty startup messages and automatically mirrors each gripper's paired finger (`right_gripper_left_joint` follows `right_gripper_right_joint`; `left_gripper_right_joint` follows `left_gripper_left_joint`), so ROS 2 controllers only need to command one joint per gripper.
 5. **Articulation Controller** — Applies the final joint targets to Daksha's physics articulation (`/daksha_final_urdf` or `/daksha`).
 
 <p align="center">
@@ -83,7 +81,7 @@ Click a node on the canvas, then edit its settings in the **Property** panel (bo
    - No changes needed.
 
 2. **ROS2 Context** (`isaacsim.ros2.bridge.ROS2Context`)
-   - Set **Domain Id** (`inputs:domain_id`) to `55` (or your ROS 2 domain ID).
+   - Set **Domain Id** (`inputs:domain_id`) to `22` (or your ROS 2 domain ID).
    - Check **Use Domain ID Env Var** (`inputs:useDomainIDEnvVar` = `True`) so it also respects `ROS_DOMAIN_ID`.
 
 3. **ROS2 Subscribe Joint State** (`isaacsim.ros2.bridge.ROS2SubscribeJointState`)
@@ -103,13 +101,6 @@ Click a node on the canvas, then edit its settings in the **Property** panel (bo
    ```python
    import omni.graph.core as og
 
-   # (leader_joint, follower_joint, scale) matching daksha_v1.urdf / daksha_v1.usda mimic pairs
-   _GRIPPER_MIRROR_PAIRS = (
-       ("right_right_finger_j", "right_left_finger_j", -1.0),
-       ("left_left_finger_j", "left_right_finger_j", -1.0),
-   )
-
-
    def compute(db):
        try:
            raw_names = db.inputs.jointNames
@@ -120,15 +111,27 @@ Click a node on the canvas, then edit its settings in the **Property** panel (bo
            names = [str(x) for x in raw_names]
            positions = [float(x) for x in raw_pos]
 
-           for leader, follower, scale in _GRIPPER_MIRROR_PAIRS:
-               if leader not in names:
-                   continue
-               mirrored = scale * positions[names.index(leader)]
-               if follower in names:
-                   positions[names.index(follower)] = mirrored
+           # Mirror right gripper: right_gripper_left_joint follows right_gripper_right_joint
+           if "right_gripper_right_joint" in names:
+               idx = names.index("right_gripper_right_joint")
+               val = positions[idx]
+               if "right_gripper_left_joint" not in names:
+                   names.append("right_gripper_left_joint")
+                   positions.append(val)
                else:
-                   names.append(follower)
-                   positions.append(mirrored)
+                   l_idx = names.index("right_gripper_left_joint")
+                   positions[l_idx] = val
+
+           # Mirror left gripper: left_gripper_right_joint follows left_gripper_left_joint
+           if "left_gripper_left_joint" in names:
+               idx = names.index("left_gripper_left_joint")
+               val = positions[idx]
+               if "left_gripper_right_joint" not in names:
+                   names.append("left_gripper_right_joint")
+                   positions.append(val)
+               else:
+                   r_idx = names.index("left_gripper_right_joint")
+                   positions[r_idx] = val
 
            db.outputs.jointNames = names
            db.outputs.positionCommand = positions
@@ -141,7 +144,7 @@ Click a node on the canvas, then edit its settings in the **Property** panel (bo
 
    **What this code does:**
    - **Guards against empty messages:** If no ROS 2 `JointState` has arrived yet (`len(raw_names) == 0`), it returns early without triggering `Articulation Controller`, preventing warnings/errors on startup.
-   - **Mirrors gripper fingers automatically:** When you command `right_right_finger_j`, it automatically adds/updates `right_left_finger_j` with `-1.0 * position` (and likewise `left_right_finger_j` follows `-left_left_finger_j`), matching the opposing prismatic axes in `daksha_v1.usda`, so you only need to publish one joint per gripper.
+   - **Mirrors gripper fingers automatically:** When you command `right_gripper_right_joint`, it automatically adds/updates `right_gripper_left_joint` with the same value (and likewise `left_gripper_right_joint` follows `left_gripper_left_joint`), so you only need to publish one joint per gripper.
    - **Triggers downstream execution:** Sets `db.outputs.execOut = og.ExecutionAttributeState.ENABLED` and passes the updated `jointNames` and `positionCommand` arrays to **Articulation Controller**.
 
 5. **Articulation Controller** (`isaacsim.core.nodes.IsaacArticulationController`)
@@ -166,7 +169,32 @@ Drag a wire from each **output pin (right side)** to the matching **input pin (l
    - `jointNames` ➔ `Joint Names`
    - `positionCommand` ➔ `Position Command`
 
-### Step 5: Save Your Scene
+### Step 5: Add Navigation (`cmd_vel`) to the Same Action Graph
+To drive the base in the same Action Graph alongside the arms/grippers:
+
+1. **Add these 5 nodes** from the left **Nodes** panel:
+   - **ROS2 Subscribe Twist** (`isaacsim.ros2.bridge.ROS2SubscribeTwist`) — set **Topic Name** to `cmd_vel`.
+   - **Break 3-Vector** (`omni.graph.nodes.BreakVector3`) ×2 — one for linear velocity, one for angular velocity.
+   - **Differential Controller** (`isaacsim.robot.wheeled_robots.DifferentialController`) — set `wheelRadius` = `0.05`, `wheelDistance` = `0.4`, `maxLinearSpeed` = `2.0`, `maxAngularSpeed` = `4.0`, `maxWheelSpeed` = `20.0`.
+   - **Articulation Controller** (`wheel_articulation_controller`) — set **Target Prim** to `/daksha_final_urdf` and **Joint Names** to `["Left_wheel_joint", "Right_wheel_joint"]`.
+
+2. **Connect the navigation nodes**:
+   - `On Playback Tick` (**Tick**) ➔ `ROS2 Subscribe Twist` (**Exec In**)
+   - `On Playback Tick` (**Tick**) ➔ `Differential Controller` (**Exec In**)
+   - `On Playback Tick` (**Delta Seconds**) ➔ `Differential Controller` (**dt**)
+   - `On Playback Tick` (**Tick**) ➔ `wheel_articulation_controller` (**Exec In**)
+   - `ROS2 Context` (**Context**) ➔ `ROS2 Subscribe Twist` (**Context**)
+   - `ROS2 Subscribe Twist` (**Linear Velocity**) ➔ `Break 3-Vector #1` (**Tuple**) ➔ (**X**) ➔ `Differential Controller` (**Desired Linear Velocity**)
+   - `ROS2 Subscribe Twist` (**Angular Velocity**) ➔ `Break 3-Vector #2` (**Tuple**) ➔ (**Z**) ➔ `Differential Controller` (**Desired Angular Velocity**)
+   - `Differential Controller` (**Velocity Command**) ➔ `wheel_articulation_controller` (**Velocity Command**)
+
+> **Quick Option:** You can also run [`daksha_urdf/usd/create_action_graph.py`](daksha_urdf/usd/create_action_graph.py) inside **Window > Script Editor** to build this entire combined graph automatically (it filters `Left_wheel_joint` and `Right_wheel_joint` out of `/joint_states` so they are only driven by `/cmd_vel`).
+
+<p align="center">
+  <img src="daksha_urdf/usd/images/action_graph_navigation.jpg" alt="Isaac Sim ROS 2 Action Graph with Navigation" width="760"/>
+</p>
+
+### Step 6: Save Your Scene
 Click **File > Save** so your Action Graph is saved with the stage.
 
 ---
@@ -180,30 +208,25 @@ Click **File > Save** so your Action Graph is saved with the stage.
 source /opt/ros/humble/setup.bash   # or jazzy
 
 ros2 topic pub --once /joint_states sensor_msgs/msg/JointState "{
-  name: ['right_j1', 'right_j2', 'right_right_finger_j'],
+  name: ['right_j1', 'right_j2', 'right_gripper_right_joint'],
   position: [0.5, -0.5, 0.02]
 }"
 ```
 
 **What you should see:**
 - Daksha's right arm moves (`right_j1` = `0.5 rad`, `right_j2` = `-0.5 rad`).
-- Both right gripper fingers move together (`right_right_finger_j` = `0.02 m`, and the Script Node automatically sets `right_left_finger_j` = `-0.02 m`).
+- Both right gripper fingers move together (`right_gripper_right_joint` = `0.02 m`, and the Script Node automatically sets `right_gripper_left_joint` = `0.02 m`).
 
----
-
-## 6. ROS 2 URDF Visualization (Optional)
-
-To build and inspect the `daksha_urdf` package directly in RViz2:
+3. **Test navigation (`/cmd_vel`):**
 
 ```bash
-colcon build --packages-select daksha_urdf
-source install/setup.bash
-ros2 launch daksha_urdf daksha_ros2.launch.py arm_type:=v1
+export ROS_DOMAIN_ID=22
+ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.5}, angular: {z: 0.0}}"
 ```
 
 ---
 
-## 7. Joint Names Reference
+## 6. Joint Names Reference
 
 | Part | Joint Names |
 | :--- | :--- |
@@ -216,11 +239,11 @@ ros2 launch daksha_urdf daksha_ros2.launch.py arm_type:=v1
 
 ---
 
-## 8. Common Issues & Fixes
+## 7. Common Issues & Fixes
 
 | Problem | How to Fix |
 | :--- | :--- |
 | **Robot has no 3D meshes** | Make sure `meshes.usda` is in the same folder as `daksha_v1.usda`. |
 | **Cannot find `ROS2` nodes in Action Graph** | Enable `isaacsim.ros2.bridge` (or `omni.isaac.ros2_bridge`) in **Window > Extensions**. |
-| **Robot does not move when publishing** | 1. Make sure **Play** is pressed in Isaac Sim.<br>2. Check **Articulation Controller > Target Prim** is set to `/daksha_final_urdf` (or `/daksha`).<br>3. Check `Topic Name` is `joint_states`.<br>4. Make sure `ROS_DOMAIN_ID` (e.g. `55`) matches between Isaac Sim and your terminal. |
-| **Script Node shows a file error** | Use the full absolute path to `daksha_urdf/usd/action_graph_script.py`, or paste the code into **Inline Script** instead. |
+| **Robot does not move when publishing** | 1. Make sure **Play** is pressed in Isaac Sim.<br>2. Check **Articulation Controller > Target Prim** is set to `/daksha_final_urdf` (or `/daksha`).<br>3. Check `Topic Name` is `joint_states`.<br>4. Make sure `ROS_DOMAIN_ID` (e.g. `22`) matches between Isaac Sim and your terminal. |
+| **Script Node shows a file error** | Use the full absolute path to `action_graph_script.py`, or paste the code into **Inline Script** instead. |
